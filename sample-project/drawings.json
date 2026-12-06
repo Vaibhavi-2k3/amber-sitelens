@@ -1,0 +1,124 @@
+[
+  {
+    "drawingId": "M-401",
+    "sheetTitle": "Mechanical Plant Rooms L3 & L4",
+    "discipline": "Mechanical",
+    "revision": "3",
+    "zones": [
+      {
+        "zoneId": "L3-PLANT",
+        "floor": "Level 3",
+        "roomName": "L3 Chiller Plant Room",
+        "gridRef": "B2-C4",
+        "zoneType": "plant_room",
+        "svgRect": {
+          "x": 24,
+          "y": 24,
+          "w": 230,
+          "h": 120
+        },
+        "expectedTags": [
+          "CH-03"
+        ]
+      },
+      {
+        "zoneId": "L4-PLANT",
+        "floor": "Level 4 (Roof)",
+        "roomName": "L4 Roof Chiller Deck",
+        "gridRef": "B2-C4",
+        "zoneType": "plant_room",
+        "svgRect": {
+          "x": 24,
+          "y": 170,
+          "w": 230,
+          "h": 120
+        },
+        "expectedTags": [
+          "CH-04"
+        ]
+      }
+    ]
+  },
+  {
+    "drawingId": "E-301",
+    "sheetTitle": "Level 3 Electrical & Data Hall 1",
+    "discipline": "Electrical",
+    "revision": "4",
+    "zones": [
+      {
+        "zoneId": "L3-ELEC",
+        "floor": "Level 3",
+        "roomName": "L3 Main Electrical Room",
+        "gridRef": "D1-E3",
+        "zoneType": "electrical_room",
+        "svgRect": {
+          "x": 280,
+          "y": 24,
+          "w": 240,
+          "h": 120
+        },
+        "expectedTags": [
+          "PDU-3A",
+          "PDU-3B",
+          "SWGR-M1",
+          "BRK-400A-FEEDER"
+        ],
+        "requiredSpecs": {
+          "voltage": "480V"
+        }
+      },
+      {
+        "zoneId": "DH-01",
+        "floor": "Level 2",
+        "roomName": "Data Hall 01 (White Space)",
+        "gridRef": "D4-F6",
+        "zoneType": "data_hall",
+        "svgRect": {
+          "x": 280,
+          "y": 170,
+          "w": 240,
+          "h": 120
+        },
+        "expectedTags": [
+          "CRAH-2A"
+        ]
+      }
+    ]
+  },
+  {
+    "drawingId": "S-101",
+    "sheetTitle": "Site Logistics & Laydown Bays",
+    "discipline": "Site",
+    "revision": "2",
+    "zones": [
+      {
+        "zoneId": "YARD-INDOOR-A1",
+        "floor": "Ground",
+        "roomName": "Covered Warehouse Bay A1",
+        "gridRef": "Y-A1",
+        "zoneType": "laydown_yard",
+        "svgRect": {
+          "x": 550,
+          "y": 24,
+          "w": 225,
+          "h": 120
+        },
+        "expectedTags": []
+      },
+      {
+        "zoneId": "YARD-OUTDOOR-B1",
+        "floor": "Ground",
+        "roomName": "Uncovered Laydown Yard B1",
+        "gridRef": "Y-B1",
+        "zoneType": "laydown_yard",
+        "svgRect": {
+          "x": 550,
+          "y": 170,
+          "w": 225,
+          "h": 120
+        },
+        "expectedTags": []
+      }
+    ]
+  }
+]

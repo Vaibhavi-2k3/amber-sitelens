@@ -1,0 +1,47 @@
+[
+  {
+    "recordId": "INV-001",
+    "itemTag": "BRK-400A-FEEDER",
+    "partNumber": "PJL36040U31A",
+    "description": "400A 480V Feeder Circuit Breaker Module",
+    "currentZoneId": "YARD-INDOOR-A1",
+    "bayCode": "BAY-A1-R2",
+    "quantity": 2,
+    "condition": "good",
+    "isIndoorOnly": true,
+    "isWeatherProtected": true,
+    "lastSeenAt": "2026-12-05T16:40:00Z",
+    "lastSeenByDevice": "HANDHELD-YARD-02",
+    "evidenceRef": "yard_scan_breakers_a1.png"
+  },
+  {
+    "recordId": "INV-002",
+    "itemTag": "CRAH-2A",
+    "partNumber": "ASD-100-CW",
+    "description": "100kW Downflow CRAH Cooling Unit (NEMA 1 Indoor)",
+    "currentZoneId": "YARD-OUTDOOR-B1",
+    "bayCode": "BAY-B1-04",
+    "quantity": 1,
+    "condition": "good",
+    "isIndoorOnly": true,
+    "isWeatherProtected": false,
+    "lastSeenAt": "2026-12-06T07:15:00Z",
+    "lastSeenByDevice": "HANDHELD-YARD-01",
+    "evidenceRef": "yard_scan_crah_b1.png"
+  },
+  {
+    "recordId": "INV-003",
+    "itemTag": "PDU-3A",
+    "partNumber": "PDU-150KVA-480",
+    "description": "150kVA Modular PDU (West Aisle)",
+    "currentZoneId": "L3-ELEC",
+    "bayCode": "L3-ELEC-WEST",
+    "quantity": 1,
+    "condition": "good",
+    "isIndoorOnly": true,
+    "isWeatherProtected": true,
+    "lastSeenAt": "2026-12-06T08:10:00Z",
+    "lastSeenByDevice": "CAM-L3-01",
+    "evidenceRef": "pdu_3a_staged.png"
+  }
+]

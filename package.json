@@ -1,0 +1,33 @@
+{
+  "name": "amber-sitelens",
+  "version": "1.0.0",
+  "description": "Track 02 Contextual Intelligence MCP Agent for Construction & Data Center Sites (Kaya Grand Challenge Edition 2)",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "generate:sample": "tsx src/scripts/generate-sample-project.ts",
+    "mcp": "tsx src/mcp/server.ts",
+    "ui": "tsx src/ui/server.ts",
+    "cli": "tsx src/cli/index.ts",
+    "demo": "tsx src/scripts/run-demo.ts",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.24.3",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "jpeg-js": "^0.4.4",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
+    "tesseract.js": "^6.0.1",
+    "zod": "^3.25.67"
+  },
+  "devDependencies": {
+    "@types/jpeg-js": "^0.3.7",
+    "@types/node": "^24.0.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/qrcode": "^1.5.5",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

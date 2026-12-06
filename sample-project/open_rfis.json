@@ -1,0 +1,11 @@
+[
+  {
+    "rfiId": "RFI-042",
+    "subject": "Confirm seismic anchor bolt torque for L3-ELEC switchboard pad",
+    "zoneId": "L3-ELEC",
+    "relatedTags": [
+      "SWGR-M1"
+    ],
+    "status": "open"
+  }
+]

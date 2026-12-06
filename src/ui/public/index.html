@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SiteLens — Field Verification Console</title>
+  <style>
+    :root {
+      --bg: #f3f2ee;
+      --surface: #ffffff;
+      --surface-muted: #faf9f6;
+      --ink: #16181d;
+      --ink-2: #4b525e;
+      --ink-3: #767e8c;
+      --line: #dfddd5;
+      --line-strong: #c8c5ba;
+      --blueprint-bg: #102136;
+      --blueprint-grid: rgba(125, 179, 240, 0.12);
+      --blueprint-ink: #dbeafe;
+      --amber: #c26d0a;
+      --amber-bg: #fef3c7;
+      --go: #047857;
+      --go-bg: #ecfdf5;
+      --go-border: #a7f3d0;
+      --hold: #b91c1c;
+      --hold-bg: #fef2f2;
+      --hold-border: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      height: 52px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      font-size: 14px;
+    }
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+    }
+    .proj-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .nav-modes {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      font-weight: 600;
+    }
+    .mcp-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--go);
+    }
+
+    /* Main two-column drafting layout */
+    .shell {
+      display: grid;
+      grid-template-columns: 370px minmax(0, 1fr);
+      min-height: calc(100vh - 52px);
+    }
+    @media (max-width: 1024px) {
+      .shell { grid-template-columns: 1fr; }
+      .topbar { height: auto; padding: 10px 14px; flex-wrap: wrap; }
+    }
+
+    /* Left capture rail */
+    .rail {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .preset-btn {
+      text-align: left;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 7px 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--line-strong); background: #fff; }
+    .preset-btn.selected {
+      border-color: var(--ink);
+      background: #fff;
+      box-shadow: inset 2px 0 0 var(--amber);
+    }
+    .preset-title { font-size: 12px; font-weight: 600; color: var(--ink); display: block; }
+    .preset-sub { font-size: 10px; color: var(--ink-3); font-family: var(--mono); }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 4px;
+    }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--surface-muted);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--ink);
+      background: #fff;
+    }
+    textarea { min-height: 96px; font-family: var(--mono); font-size: 11.5px; resize: vertical; }
+
+    .upload-drop {
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      background: var(--surface-muted);
+      font-size: 11.5px;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .upload-drop:hover { border-color: var(--ink); background: #fff; }
+    .upload-drop input { display: none; }
+
+    .frame-box {
+      position: relative;
+      background: #1a1d21;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 156px;
+      display: grid;
+      place-items: center;
+    }
+    .frame-box img {
+      width: 100%;
+      max-height: 185px;
+      object-fit: contain;
+      display: block;
+    }
+    .frame-meta {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: #e5e7eb;
+      background: rgba(15, 18, 22, 0.78);
+      padding: 3px 7px;
+      border-radius: 4px;
+      backdrop-filter: blur(4px);
+    }
+
+    .run-btn {
+      width: 100%;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s;
+    }
+    .run-btn:hover { opacity: 0.9; }
+    .run-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    /* Right main stage */
+    .stage {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-muted);
+    }
+    .panel-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+    /* Architectural CAD Floorplan */
+    .blueprint-wrap {
+      background: var(--blueprint-bg);
+      background-image:
+        linear-gradient(var(--blueprint-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--blueprint-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      padding: 10px;
+    }
+    svg.floorplan {
+      width: 100%;
+      height: 250px;
+      display: block;
+    }
+    .zone-group { cursor: pointer; }
+    .zone-group:hover rect.zone-box { stroke-opacity: 1; }
+
+    /* Verdict Sheet */
+    .verdict-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+    .verdict-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1.5px solid;
+    }
+    .stamp.go { color: var(--go); background: var(--go-bg); border-color: var(--go); }
+    .stamp.hold { color: var(--hold); background: var(--hold-bg); border-color: var(--hold); }
+    .stamp.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn); }
+
+    .metrics-strip {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-k { font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-v { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink); }
+
+    .conf-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 760px) { .conf-grid { grid-template-columns: 1fr 1fr; } }
+    .conf-cell {
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 7px 9px;
+    }
+    .conf-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); margin-bottom: 5px; }
+    .conf-head strong { font-family: var(--mono); color: var(--ink); }
+    .meter { height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; }
+    .meter > i { display: block; height: 100%; background: var(--ink); transition: width 0.25s; }
+
+    .findings-cols {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .findings-cols { grid-template-columns: 1fr; } }
+
+    .finding {
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 9px 11px;
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+    .finding.critical { background: var(--hold-bg); border-color: var(--hold-border); border-left: 3px solid var(--hold); }
+    .finding.warning { background: var(--warn-bg); border-color: var(--warn-border); border-left: 3px solid var(--warn); }
+    .finding.ok { background: var(--go-bg); border-color: var(--go-border); border-left: 3px solid var(--go); }
+    .finding-code { font-family: var(--mono); font-size: 10.5px; font-weight: 700; margin-bottom: 3px; }
+    .finding-text { font-size: 12.5px; color: var(--ink); }
+    .finding-diff {
+      margin-top: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--surface-muted);
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .action-bullet {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--ink);
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Bottom tabbed evidence/system inspector */
+    .subtabs {
+      display: flex;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-muted);
+      padding: 0 12px;
+      gap: 4px;
+    }
+    .subtab {
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .subtab.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--amber);
+    }
+    .tab-pane { padding: 12px 14px; display: none; max-height: 290px; overflow: auto; }
+    .tab-pane.active { display: block; }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.data-table th {
+      text-align: left;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    table.data-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .src-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      text-transform: uppercase;
+    }
+    pre.json-view {
+      margin: 0;
+      background: #15181c;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.45;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <span>Amber SiteLens</span>
+      <span class="proj-tag" id="project-meta">Loading...</span>
+    </div>
+
+    <nav class="nav-modes" id="tool-tabs" aria-label="Inspection mode">
+      <button class="nav-btn active" data-tool="placement">Site Placement</button>
+      <button class="nav-btn" data-tool="delivery">Gate Receiving</button>
+      <button class="nav-btn" data-tool="decision">Walk Decisions</button>
+      <button class="nav-btn" data-tool="locate">Yard Locate</button>
+    </nav>
+
+    <div class="mcp-status">
+      <span class="dot"></span>
+      <span>MCP Ready · Track 02</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Left Capture Rail -->
+    <aside class="rail">
+      <div>
+        <div class="section-label">Field Test Scenarios</div>
+        <div class="preset-grid" id="scenario-buttons"></div>
+      </div>
+
+      <div id="form-placement">
+        <div class="field">
+          <label for="pl-zone">Staged Zone (click map or select)</label>
+          <select id="pl-zone"></select>
+        </div>
+        <div class="field">
+          <label for="pl-media">Site Camera Capture</label>
+          <select id="pl-media"></select>
+        </div>
+        <div class="field">
+          <div style="display:flex;gap:6px;align-items:stretch">
+            <label class="upload-drop" style="flex:1">
+              <span id="upload-label">Upload site photo (JPG/PNG)...</span>
+              <span class="src-badge">IMG</span>
+              <input type="file" id="pl-upload" accept="image/*" capture="environment" />
+            </label>
+            <button type="button" id="cam-toggle" class="preset-btn" style="padding:6px 10px;font-size:11.5px;font-weight:600;white-space:nowrap">Use Camera</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="frame-box">
+            <img id="pl-preview" alt="Captured nameplate" />
+            <video id="cam-video" autoplay playsinline style="display:none;width:100%;max-height:185px;object-fit:cover"></video>
+            <div class="frame-meta" id="pl-frame-meta">
+              <span>Ready</span>
+              <span>QR + OCR</span>
+            </div>
+          </div>
+          <button type="button" id="cam-snap" class="run-btn" style="display:none;margin-top:6px;background:var(--amber)">Capture Snapshot</button>
+        </div>
+        <div class="field">
+          <label for="pl-hint">Supplementary Field Note (optional)</label>
+          <input type="text" id="pl-hint" placeholder="e.g. partial tag obscured" />
+        </div>
+        <button class="run-btn" id="run-placement">Verify Placement</button>
+      </div>
+
+      <div id="form-delivery" style="display:none">
+        <div class="field">
+          <label for="dl-po">Purchase Order (blank = auto-detect)</label>
+          <input type="text" id="dl-po" placeholder="e.g. PO-2026-104" />
+        </div>
+        <div class="field">
+          <label for="dl-slip">Packing Slip Capture</label>
+          <select id="dl-slip"></select>
+        </div>
+        <div class="field">
+          <label class="upload-drop">
+            <span id="dl-upload-label">Upload packing slip photo (JPG/PNG)...</span>
+            <span class="src-badge">IMG</span>
+            <input type="file" id="dl-upload" accept="image/*" capture="environment" />
+          </label>
+        </div>
+        <div class="field">
+          <div class="frame-box">
+            <img id="dl-preview" alt="Packing slip capture" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="dl-slip-text">Slip Text Override (optional)</label>
+          <textarea id="dl-slip-text" placeholder="Paste raw slip lines to test unseen POs"></textarea>
+        </div>
+        <div class="field">
+          <label for="dl-cargo-hint">Cargo / Crate Condition</label>
+          <input type="text" id="dl-cargo-hint" placeholder="e.g. FORKLIFT PUNCTURE ON CRATE 2" />
+        </div>
+        <div class="field">
+          <label for="dl-audio">Gatehouse Voice Note (synthetic ID)</label>
+          <input type="text" id="dl-audio" placeholder="e.g. DRIVER-04 at Gate 2" />
+        </div>
+        <button class="run-btn" id="run-delivery">Reconcile Delivery</button>
+      </div>
+
+      <div id="form-decision" style="display:none">
+        <div class="field">
+          <label for="dc-zone">Walkthrough Zone</label>
+          <select id="dc-zone"></select>
+        </div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <label for="dc-transcript" style="margin:0">Walk Audio Transcript (Synthetic Speakers)</label>
+            <button type="button" id="mic-btn" class="preset-btn" style="padding:3px 8px;font-size:11px;font-weight:600">Dictate Note</button>
+          </div>
+          <textarea id="dc-transcript" style="min-height:170px"></textarea>
+        </div>
+        <button class="run-btn" id="run-decision">Extract & Check Conflicts</button>
+      </div>
+
+      <div id="form-locate" style="display:none">
+        <div class="field">
+          <label for="lc-query">Equipment Tag / Part / Bay (blank = all)</label>
+          <input type="text" id="lc-query" placeholder="e.g. CRAH-2A or BAY-A1" />
+        </div>
+        <div class="field">
+          <label for="lc-days">Schedule Lookahead (days)</label>
+          <input type="number" id="lc-days" value="14" />
+        </div>
+        <button class="run-btn" id="run-locate">Scan Yard & Schedule</button>
+      </div>
+    </aside>
+
+    <!-- Main Engineering Stage -->
+    <main class="stage">
+      <!-- Site Blueprint -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span>Project Floorplan & Laydown Zones</span>
+            <span class="proj-tag" id="map-subtitle">Click any zone to target</span>
+          </div>
+          <div class="legend">
+            <span><i class="swatch" style="background:#10b981"></i> Expected</span>
+            <span><i class="swatch" style="background:#ef4444"></i> Mismatched Staged</span>
+            <span><i class="swatch" style="background:#60a5fa"></i> Selected</span>
+          </div>
+        </div>
+        <div class="blueprint-wrap">
+          <svg id="floorplan-svg" class="floorplan" viewBox="0 0 800 315"></svg>
+        </div>
+      </section>
+
+      <!-- Inspection Verdict -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Verification Verdict</div>
+          <div class="metrics-strip" id="telemetry-strip"></div>
+        </div>
+        <div class="verdict-body" id="verdict-panel">
+          <div style="color:var(--ink-2)">Select a field capture or scenario on the left and run verification to inspect cross-system matches, citations, and calibrated confidence.</div>
+        </div>
+      </section>
+
+      <!-- Tabbed Inspector -->
+      <section class="panel">
+        <div class="subtabs" id="inspector-tabs">
+          <button class="subtab active" data-pane="pane-citations">Sources & Citations (<span id="cite-count">0</span>)</button>
+          <button class="subtab" data-pane="pane-records">Project Records</button>
+          <button class="subtab" data-pane="pane-json">MCP JSON Output</button>
+          <button class="subtab" data-pane="pane-audit">Audit Trail (<span id="audit-count">0</span>)</button>
+        </div>
+
+        <div id="pane-citations" class="tab-pane active">
+          <table class="data-table">
+            <thead>
+              <tr><th>Source</th><th>Document</th><th>Locator</th><th>Evidence Snippet</th></tr>
+            </thead>
+            <tbody id="citations-body">
+              <tr><td colspan="4" style="color:var(--ink-3)">Run any check to view document, drawing, PO, and photo citations.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="pane-records" class="tab-pane">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+            <input type="text" id="rec-search" placeholder="Filter by tag, PO, vendor, zone, or RFI..." style="flex:1;min-width:200px" />
+            <label class="upload-drop" style="padding:5px 10px">
+              <span>Import PO CSV</span>
+              <input type="file" id="csv-po-upload" accept=".csv,text/csv" />
+            </label>
+            <label class="upload-drop" style="padding:5px 10px">
+              <span>Import Schedule CSV</span>
+              <input type="file" id="csv-sched-upload" accept=".csv,text/csv" />
+            </label>
+          </div>
+          <div id="csv-feedback" style="font-size:11.5px;color:var(--go);margin-bottom:6px"></div>
+          <div id="records-view" style="color:var(--ink-2)">Loading project knowledge base...</div>
+        </div>
+
+        <div id="pane-json" class="tab-pane">
+          <pre class="json-view" id="raw-json">{}</pre>
+        </div>
+
+        <div id="pane-audit" class="tab-pane">
+          <table class="data-table">
+            <thead>
+              <tr><th>Audit ID</th><th>Tool</th><th>Status</th><th>Conf.</th><th>Summary</th></tr>
+            </thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let projectData = null;
+    let uploadedBase64 = null;
+    let uploadedSlipBase64 = null;
+    let activeTool = 'placement';
+    let lastMatchZones = { expected: null, observed: null };
+    let lastResult = null;
+    let camStream = null;
+
+    const PRESET_LABELS = {
+      'sc-go': ['PDU-3B · Valid', 'L3-ELEC · GO'],
+      'sc-wrong-floor': ['CH-04 · Wrong Floor', 'L3 vs L4 · HOLD'],
+      'sc-spec-rev': ['SWGR-M1 · Spec Drift', '400A vs 600A'],
+      'sc-blur': ['Glared Capture', 'QC Escalation'],
+      'sc-delivery': ['PO-104 · Gate Check', 'Short + Damaged'],
+      'sc-walk': ['Site Walk Audio', 'NEC + Spares'],
+      'sc-locate': ['Yard Lookahead', 'Weather Risk'],
+    };
+
+    async function loadProject() {
+      const res = await fetch('/api/project');
+      projectData = await res.json();
+      const meta = projectData.bundle.meta;
+      document.getElementById('project-meta').textContent = `${meta.projectId} · ${meta.name}`;
+
+      const zones = [];
+      for (const sheet of projectData.bundle.drawings) {
+        for (const z of sheet.zones) zones.push(z);
+      }
+      const populate = (id, opts) => {
+        document.getElementById(id).innerHTML = opts
+          .map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+      };
+      populate('pl-zone', [
+        { value: '', label: 'Auto-detect from site QR sticker' },
+        ...zones.map(z => ({ value: z.zoneId, label: `${z.zoneId} — ${z.roomName} (${z.floor})` }))
+      ]);
+      populate('dc-zone', zones.map(z => ({ value: z.zoneId, label: `${z.zoneId} — ${z.roomName}` })));
+
+      const mediaOpts = projectData.mediaFiles.map(f => ({ value: f, label: f }));
+      populate('pl-media', mediaOpts);
+      populate('dl-slip', mediaOpts);
+
+      updatePreview('pl-media', 'pl-preview');
+      updatePreview('dl-slip', 'dl-preview');
+      renderFloorplan();
+      renderScenarios();
+      renderRecordsSummary();
+      renderAudits(projectData.audits || []);
+    }
+
+    function updatePreview(selectId, imgId) {
+      const val = document.getElementById(selectId).value;
+      if (val) document.getElementById(imgId).src = `/api/media/${encodeURIComponent(val)}`;
+    }
+
+    function renderFloorplan(expectedZone, observedZone) {
+      lastMatchZones = { expected: expectedZone || null, observed: observedZone || null };
+      const selectedZone = activeTool === 'placement'
+        ? document.getElementById('pl-zone').value
+        : document.getElementById('dc-zone').value;
+
+      const svg = document.getElementById('floorplan-svg');
+      const items = [];
+      for (const sheet of projectData.bundle.drawings) {
+        for (const z of sheet.zones) {
+          const r = z.svgRect;
+          let fill = 'rgba(20, 42, 68, 0.85)';
+          let stroke = '#476b94';
+          let strokeW = 1.5;
+
+          if (selectedZone && z.zoneId === selectedZone) {
+            stroke = '#60a5fa';
+            strokeW = 2.2;
+          }
+          if (expectedZone && z.zoneId === expectedZone) {
+            fill = 'rgba(16, 185, 129, 0.22)';
+            stroke = '#10b981';
+            strokeW = 2.5;
+          }
+          if (observedZone && z.zoneId === observedZone && observedZone !== expectedZone) {
+            fill = 'rgba(239, 68, 68, 0.24)';
+            stroke = '#ef4444';
+            strokeW = 2.5;
+          }
+
+          items.push(`
+            <g class="zone-group" data-zone="${z.zoneId}">
+              <rect class="zone-box" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4"
+                fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />
+              <text x="${r.x + 10}" y="${r.y + 20}" fill="#f8fafc" font-size="11.5" font-weight="700" font-family="monospace">${z.zoneId}</text>
+              <text x="${r.x + r.w - 10}" y="${r.y + 20}" text-anchor="end" fill="#93c5fd" font-size="9.5" font-family="monospace">${sheet.drawingId} · ${z.gridRef}</text>
+              <text x="${r.x + 10}" y="${r.y + 39}" fill="#cbd5e1" font-size="10.5">${z.roomName}</text>
+              <text x="${r.x + 10}" y="${r.y + 56}" fill="#94a3b8" font-size="9.5">${z.floor}</text>
+              <text x="${r.x + 10}" y="${r.y + r.h - 14}" fill="#fbbf24" font-size="10" font-family="monospace">${z.expectedTags.join(' · ') || 'STAGING BAY'}</text>
+            </g>
+          `);
+        }
+      }
+
+      // Draw mismatch connector line if staged in wrong zone
+      if (expectedZone && observedZone && expectedZone !== observedZone) {
+        const findCenter = (id) => {
+          for (const s of projectData.bundle.drawings) {
+            const z = s.zones.find(x => x.zoneId === id);
+            if (z) return { x: z.svgRect.x + z.svgRect.w / 2, y: z.svgRect.y + z.svgRect.h / 2 };
+          }
+          return null;
+        };
+        const c1 = findCenter(observedZone);
+        const c2 = findCenter(expectedZone);
+        if (c1 && c2) {
+          items.push(`
+            <defs>
+              <marker id="arrow-relocate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" />
+              </marker>
+            </defs>
+            <line x1="${c1.x}" y1="${c1.y}" x2="${c2.x}" y2="${c2.y}"
+              stroke="#f87171" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-relocate)" />
+          `);
+        }
+      }
+
+      svg.innerHTML = items.join('');
+      svg.querySelectorAll('.zone-group').forEach(g => {
+        g.onclick = () => {
+          const zId = g.getAttribute('data-zone');
+          if (activeTool === 'placement') document.getElementById('pl-zone').value = zId;
+          if (activeTool === 'decision') document.getElementById('dc-zone').value = zId;
+          renderFloorplan(lastMatchZones.expected, lastMatchZones.observed);
+        };
+      });
+    }
+
+    function renderScenarios() {
+      const container = document.getElementById('scenario-buttons');
+      container.innerHTML = '';
+      for (const sc of projectData.scenarios || []) {
+        const [title, sub] = PRESET_LABELS[sc.id] || [sc.title, sc.tool];
+        const btn = document.createElement('button');
+        btn.className = 'preset-btn';
+        btn.dataset.id = sc.id;
+        btn.innerHTML = `<span class="preset-title">${title}</span><span class="preset-sub">${sub}</span>`;
+        btn.onclick = () => {
+          document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          applyScenario(sc);
+        };
+        container.appendChild(btn);
+      }
+    }
+
+    function switchTab(tool) {
+      activeTool = tool;
+      document.querySelectorAll('#tool-tabs .nav-btn').forEach(t => {
+        t.classList.toggle('active', t.dataset.tool === tool);
+      });
+      ['placement', 'delivery', 'decision', 'locate'].forEach(t => {
+        document.getElementById(`form-${t}`).style.display = t === tool ? 'block' : 'none';
+      });
+      renderFloorplan(lastMatchZones.expected, lastMatchZones.observed);
+    }
+
+    function applyScenario(sc) {
+      switchTab(sc.tool);
+      if (sc.tool === 'placement') {
+        uploadedBase64 = null;
+        document.getElementById('upload-label').textContent = 'Upload custom PNG nameplate...';
+        document.getElementById('pl-zone').value = sc.params.declaredZoneId || '';
+        document.getElementById('pl-media').value = sc.params.mediaFile || '';
+        document.getElementById('pl-hint').value = sc.params.observedTextHint || '';
+        updatePreview('pl-media', 'pl-preview');
+        runPlacement();
+      } else if (sc.tool === 'delivery') {
+        document.getElementById('dl-po').value = sc.params.poId || '';
+        document.getElementById('dl-slip').value = sc.params.slipFile || '';
+        document.getElementById('dl-slip-text').value = sc.params.packingSlipText || '';
+        document.getElementById('dl-cargo-hint').value = sc.params.cargoTextHint || '';
+        document.getElementById('dl-audio').value = sc.params.audioNoteText || '';
+        updatePreview('dl-slip', 'dl-preview');
+        runDelivery();
+      } else if (sc.tool === 'decision') {
+        document.getElementById('dc-zone').value = sc.params.zoneId || '';
+        document.getElementById('dc-transcript').value = sc.params.transcript || '';
+        runDecision();
+      } else if (sc.tool === 'locate') {
+        document.getElementById('lc-query').value = sc.params.query || '';
+        document.getElementById('lc-days').value = sc.params.lookaheadDays || 14;
+        runLocate();
+      }
+    }
+
+    function renderRecordsSummary(filterText = '') {
+      const b = projectData.bundle;
+      const q = filterText.trim().toLowerCase();
+      const rows = [];
+      for (const po of b.purchaseOrders) {
+        for (const l of po.lines) {
+          const lineStr = `${l.itemTag} ${po.poId} ${po.vendor} ${l.manufacturer} ${l.partNumber} ${l.targetZoneId} ${l.submittalId}`.toLowerCase();
+          if (q && !lineStr.includes(q)) continue;
+          rows.push(`<tr>
+            <td><code>${l.itemTag}</code></td>
+            <td><code>${po.poId}</code> · Line ${l.lineNumber}</td>
+            <td>${l.manufacturer} ${l.partNumber}</td>
+            <td><code>${l.targetZoneId}</code></td>
+            <td><code>${l.submittalId}</code></td>
+            <td>${l.quantityReceived}/${l.quantityOrdered} ${l.unit}</td>
+          </tr>`);
+        }
+      }
+      const invRows = (b.yardInventory || [])
+        .filter(r => !q || `${r.itemTag} ${r.partNumber} ${r.currentZoneId} ${r.bayCode}`.toLowerCase().includes(q))
+        .map(r => `<tr>
+          <td><code>${r.itemTag}</code></td>
+          <td><code>${r.currentZoneId}</code> · ${r.bayCode}</td>
+          <td>qty=${r.quantity} · ${r.condition}</td>
+          <td>${r.isIndoorOnly && !r.isWeatherProtected ? '<span style="color:var(--hold);font-weight:600">EXPOSED</span>' : 'Protected'}</td>
+        </tr>`);
+      const rfiRows = (b.openRfis || [])
+        .filter(r => !q || `${r.rfiId} ${r.subject} ${r.zoneId} ${r.relatedTags.join(' ')}`.toLowerCase().includes(q))
+        .map(r => `<tr>
+          <td><code>${r.rfiId}</code></td>
+          <td><code>${r.zoneId}</code></td>
+          <td>${r.subject}</td>
+          <td><span class="src-badge">${r.status}</span></td>
+        </tr>`);
+
+      document.getElementById('records-view').innerHTML = `
+        <div class="section-label">Purchase Order Lines</div>
+        <table class="data-table" style="margin-bottom:12px">
+          <thead><tr><th>Tag</th><th>PO</th><th>Model / Part</th><th>Target Zone</th><th>Submittal</th><th>Received</th></tr></thead>
+          <tbody>${rows.join('') || '<tr><td colspan="6" style="color:var(--ink-3)">No matching PO lines.</td></tr>'}</tbody>
+        </table>
+        <div class="section-label">Yard & Site Inventory</div>
+        <table class="data-table" style="margin-bottom:12px">
+          <thead><tr><th>Tag</th><th>Zone / Bay</th><th>Qty & Condition</th><th>Protection</th></tr></thead>
+          <tbody>${invRows.join('') || '<tr><td colspan="4" style="color:var(--ink-3)">No matching yard items.</td></tr>'}</tbody>
+        </table>
+        <div class="section-label">Open RFIs</div>
+        <table class="data-table">
+          <thead><tr><th>RFI</th><th>Zone</th><th>Subject</th><th>Status</th></tr></thead>
+          <tbody>${rfiRows.join('') || '<tr><td colspan="4" style="color:var(--ink-3)">No matching RFIs.</td></tr>'}</tbody>
+        </table>
+      `;
+    }
+
+    function pct(n) { return Math.round((n || 0) * 100); }
+
+    async function exportCurrentReport() {
+      if (!lastResult) return;
+      const res = await fetch('/api/export-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(lastResult)
+      });
+      const rpt = await res.json();
+      const blob = new Blob([rpt.markdown], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = rpt.filename;
+      a.click();
+      document.getElementById('action-feedback').textContent = `Saved & downloaded ${rpt.filename}`;
+    }
+
+    async function raiseFieldRfi() {
+      if (!lastResult) return;
+      const zone = lastResult.matchedItem?.observedZoneId || lastResult.matchedItem?.expectedZoneId || document.getElementById('dc-zone').value || 'L3-ELEC';
+      const tags = lastResult.matchedItem?.itemTag ? [lastResult.matchedItem.itemTag] : [];
+      const summary = (lastResult.discrepancies || []).map(d => d.summary).join(' | ') || 'Field verification hold';
+      const res = await fetch('/api/commit-action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create_field_rfi',
+          subject: `${lastResult.decision || lastResult.status}: ${tags.join(', ') || zone}`,
+          zoneId: zone,
+          relatedTags: tags,
+          details: summary,
+          approvedByRole: 'SUPT-01'
+        })
+      });
+      const out = await res.json();
+      document.getElementById('action-feedback').textContent = out.summary;
+      await loadProject();
+    }
+
+    async function relocateIndoor(itemTag) {
+      const res = await fetch('/api/commit-action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'relocate_yard_material',
+          itemTag,
+          newZoneId: 'YARD-INDOOR-A1',
+          newBayCode: 'BAY-A1-01',
+          isWeatherProtected: true,
+          approvedByRole: 'YARD-LEAD-01'
+        })
+      });
+      const out = await res.json();
+      await loadProject();
+      await runLocate();
+      const fb = document.getElementById('action-feedback');
+      if (fb) fb.textContent = out.summary;
+    }
+
+    async function commitAcceptedDelivery() {
+      if (!lastResult || !lastResult.poId) return;
+      const lines = (lastResult.reconciledLines || [])
+        .filter(l => l.quantityShippedNow > 0 && l.status !== 'unordered_item')
+        .map(l => ({
+          itemTag: l.itemTag,
+          quantityAccepted: l.quantityShippedNow,
+          zoneId: l.recommendedStagingBay.includes('YARD-INDOOR') ? 'YARD-INDOOR-A1' : 'YARD-OUTDOOR-B1',
+          bayCode: 'BAY-RECV-01'
+        }));
+      if (lines.length === 0) return;
+      const res = await fetch('/api/commit-action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'receive_delivery_lines',
+          poId: lastResult.poId,
+          lines,
+          approvedByRole: 'GATE-LEAD-01'
+        })
+      });
+      const out = await res.json();
+      document.getElementById('action-feedback').textContent = out.summary;
+      await loadProject();
+    }
+
+    function renderResult(data) {
+      lastResult = data;
+      document.getElementById('raw-json').textContent = JSON.stringify(data, null, 2);
+
+      if (data.extractedEvidence?.imageQuality) {
+        const q = data.extractedEvidence.imageQuality;
+        document.getElementById('pl-frame-meta').innerHTML =
+          `<span>${q.width}x${q.height} · BlurVar ${q.blurVariance}</span><span>QC ${q.passed ? 'PASS' : 'FAIL'} (${pct(q.qualityScore)}%)</span>`;
+      }
+
+      const statusLabel = data.decision || data.gateDecision || data.status;
+      const cls =
+        data.status === 'verified_go' || data.status === 'accepted' || data.status === 'located'
+          ? 'go'
+          : data.status === 'hold_mismatch' || data.status === 'discrepancy_hold' || data.status === 'conflicts_detected'
+            ? 'hold'
+            : 'warn';
+
+      if (data.telemetry) {
+        document.getElementById('telemetry-strip').innerHTML = `
+          <div class="metric"><span class="metric-k">Mode</span><span class="metric-v">${data.telemetry.mode}</span></div>
+          <div class="metric"><span class="metric-k">Latency</span><span class="metric-v">${data.telemetry.latencyMs} ms</span></div>
+          <div class="metric"><span class="metric-k">Est. Cost</span><span class="metric-v">$${data.telemetry.estimatedCostUsd.toFixed(4)}</span></div>
+        `;
+      }
+
+      const c = data.confidence || {};
+      const itemMeta = data.matchedItem
+        ? `<div class="metrics-strip">
+            <div class="metric"><span class="metric-k">Matched Tag</span><span class="metric-v">${data.matchedItem.itemTag}</span></div>
+            <div class="metric"><span class="metric-k">Expected Zone</span><span class="metric-v">${data.matchedItem.expectedZoneId || '—'}</span></div>
+            <div class="metric"><span class="metric-k">Observed Zone</span><span class="metric-v">${data.matchedItem.observedZoneId || '—'}</span></div>
+            <div class="metric"><span class="metric-k">Human Review</span><span class="metric-v">${data.requiresHumanReview || data.requiresHumanApproval ? 'REQUIRED' : 'AUTO-CLEARED'}</span></div>
+          </div>`
+        : `<div class="metrics-strip">
+            <div class="metric"><span class="metric-k">Human Review</span><span class="metric-v">${data.requiresHumanReview || data.requiresHumanApproval ? 'REQUIRED' : 'NO'}</span></div>
+            ${data.poId ? `<div class="metric"><span class="metric-k">PO</span><span class="metric-v">${data.poId}</span></div>` : ''}
+            ${data.driverId ? `<div class="metric"><span class="metric-k">Carrier</span><span class="metric-v">${data.driverId}</span></div>` : ''}
+          </div>`;
+
+      const discrepancies = data.discrepancies || [];
+      const actions = data.nextActions || (data.amberPayload?.items || []).map(i => i.proposedAction);
+
+      const findingsHtml = discrepancies.length > 0
+        ? discrepancies.map(d => `
+            <div class="finding ${d.severity}">
+              <div class="finding-code">${d.code} · ${d.severity.toUpperCase()}</div>
+              <div class="finding-text">${d.summary}</div>
+              ${d.expected || d.observed ? `<div class="finding-diff">${d.expected ? `<span>Expected: <strong>${d.expected}</strong></span>` : ''}${d.observed ? `<span>Observed: <strong>${d.observed}</strong></span>` : ''}</div>` : ''}
+            </div>
+          `).join('')
+        : `<div class="finding ok"><div class="finding-code">ALL CHECKS PASSED</div><div class="finding-text">Physical site evidence matches project PO, submittal, drawing zone, and schedule prerequisites.</div></div>`;
+
+      const actionsHtml = actions.map((a, idx) => `
+        <div class="action-item">
+          <span class="action-bullet">${idx + 1}</span>
+          <span>${a}</span>
+        </div>
+      `).join('');
+
+      const weatherHit = (data.matches || []).find(m => m.riskFlags?.some(r => r.code === 'WEATHER_EXPOSURE'));
+      const canRaiseRfi = (data.discrepancies || []).length > 0 && (data.tool === 'verify_site_placement' || data.tool === 'capture_field_decision');
+      const canPostReceipt = data.tool === 'verify_delivery_receipt' && data.poId && (data.reconciledLines || []).some(l => l.quantityShippedNow > 0 && l.status !== 'unordered_item');
+
+      document.getElementById('verdict-panel').innerHTML = `
+        <div class="verdict-top">
+          <span class="stamp ${cls}">${statusLabel}</span>
+          ${itemMeta}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="preset-btn" onclick="exportCurrentReport()" style="padding:5px 10px;font-weight:600">Export Report (.md)</button>
+          ${canRaiseRfi ? `<button type="button" class="preset-btn" onclick="raiseFieldRfi()" style="padding:5px 10px;font-weight:600;border-color:var(--hold);color:var(--hold)">Raise Tracked Field RFI</button>` : ''}
+          ${canPostReceipt ? `<button type="button" class="preset-btn" onclick="commitAcceptedDelivery()" style="padding:5px 10px;font-weight:600;border-color:var(--go);color:var(--go)">Post Shipped Qty to PO & Yard</button>` : ''}
+          ${weatherHit ? `<button type="button" class="preset-btn" onclick="relocateIndoor('${weatherHit.itemTag}')" style="padding:5px 10px;font-weight:600;border-color:var(--amber);color:var(--amber)">Move ${weatherHit.itemTag} Indoors (YARD-INDOOR-A1)</button>` : ''}
+          <span id="action-feedback" style="font-size:11.5px;color:var(--go);font-family:var(--mono)"></span>
+        </div>
+        <div class="conf-grid">
+          <div class="conf-cell">
+            <div class="conf-head"><span>Overall Confidence</span><strong>${pct(c.overall)}%</strong></div>
+            <div class="meter"><i style="width:${pct(c.overall)}%"></i></div>
+          </div>
+          <div class="conf-cell">
+            <div class="conf-head"><span>Perception QC</span><strong>${pct(c.perceptionQuality)}%</strong></div>
+            <div class="meter"><i style="width:${pct(c.perceptionQuality)}%"></i></div>
+          </div>
+          <div class="conf-cell">
+            <div class="conf-head"><span>Entity Match</span><strong>${pct(c.entityMatchScore)}%</strong></div>
+            <div class="meter"><i style="width:${pct(c.entityMatchScore)}%"></i></div>
+          </div>
+          <div class="conf-cell">
+            <div class="conf-head"><span>Spec Coverage</span><strong>${pct(c.specCompleteness)}%</strong></div>
+            <div class="meter"><i style="width:${pct(c.specCompleteness)}%"></i></div>
+          </div>
+        </div>
+        ${data.humanHandoffReason ? `<div class="finding warning" style="margin:0"><div class="finding-code">HUMAN HANDOFF REASON</div><div class="finding-text">${data.humanHandoffReason}</div></div>` : ''}
+        <div class="findings-cols">
+          <div>
+            <div class="section-label">Discrepancies & Checks</div>
+            ${findingsHtml}
+          </div>
+          <div>
+            <div class="section-label">Field & Amber Next Actions</div>
+            ${actionsHtml}
+          </div>
+        </div>
+      `;
+
+      if (data.matchedItem) {
+        renderFloorplan(data.matchedItem.expectedZoneId, data.matchedItem.observedZoneId);
+      } else {
+        renderFloorplan();
+      }
+
+      const cites = data.citations || [];
+      document.getElementById('cite-count').textContent = String(cites.length);
+      document.getElementById('citations-body').innerHTML = cites.length
+        ? cites.map(ct => `
+            <tr>
+              <td><span class="src-badge">${ct.sourceType}</span></td>
+              <td><code>${ct.document}</code></td>
+              <td><code>${ct.locator}</code></td>
+              <td>${ct.snippet || '—'}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="4" style="color:var(--ink-3)">No citations emitted.</td></tr>';
+
+      refreshAudits();
+    }
+
+    async function refreshAudits() {
+      const res = await fetch('/api/project');
+      const p = await res.json();
+      renderAudits(p.audits || []);
+    }
+
+    function renderAudits(audits) {
+      document.getElementById('audit-count').textContent = String(audits.length);
+      document.getElementById('audit-body').innerHTML = audits.slice(0, 15).map(a => `
+        <tr>
+          <td><code>${a.auditId}</code></td>
+          <td><code>${a.tool}</code></td>
+          <td>${a.status}</td>
+          <td><code>${pct(a.confidence)}%</code></td>
+          <td>${a.summary}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function postApi(url, body, btnId) {
+      const btn = document.getElementById(btnId);
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Running verification...';
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        renderResult(data);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    function runPlacement() {
+      return postApi('/api/verify-placement', {
+        declaredZoneId: document.getElementById('pl-zone').value || undefined,
+        mediaFile: uploadedBase64 ? undefined : document.getElementById('pl-media').value,
+        imageBase64: uploadedBase64 || undefined,
+        observedTextHint: document.getElementById('pl-hint').value || undefined
+      }, 'run-placement');
+    }
+    function runDelivery() {
+      return postApi('/api/verify-delivery', {
+        poId: document.getElementById('dl-po').value || undefined,
+        slipFile: uploadedSlipBase64 ? undefined : document.getElementById('dl-slip').value || undefined,
+        packingSlipImageBase64: uploadedSlipBase64 || undefined,
+        packingSlipText: document.getElementById('dl-slip-text').value || undefined,
+        cargoTextHint: document.getElementById('dl-cargo-hint').value || undefined,
+        audioNoteText: document.getElementById('dl-audio').value || undefined
+      }, 'run-delivery');
+    }
+    function runDecision() {
+      return postApi('/api/capture-decision', {
+        zoneId: document.getElementById('dc-zone').value || undefined,
+        transcript: document.getElementById('dc-transcript').value
+      }, 'run-decision');
+    }
+    function runLocate() {
+      return postApi('/api/locate-material', {
+        query: document.getElementById('lc-query').value || undefined,
+        lookaheadDays: Number(document.getElementById('lc-days').value || 14)
+      }, 'run-locate');
+    }
+
+    document.querySelectorAll('#tool-tabs .nav-btn').forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tool);
+    });
+    document.querySelectorAll('#inspector-tabs .subtab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#inspector-tabs .subtab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.pane).classList.add('active');
+      };
+    });
+
+    function normalizeImageFileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          if (file.type === 'image/png' || file.type === 'image/jpeg') {
+            resolve(dataUrl);
+            return;
+          }
+          // Convert WebP/HEIC/other browser images to PNG via offscreen canvas
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            canvas.getContext('2d').drawImage(img, 0, 0);
+            resolve(canvas.toDataURL('image/png'));
+          };
+          img.onerror = reject;
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('pl-zone').onchange = () => renderFloorplan(lastMatchZones.expected, lastMatchZones.observed);
+    document.getElementById('pl-media').onchange = () => {
+      uploadedBase64 = null;
+      document.getElementById('upload-label').textContent = 'Upload site photo (JPG/PNG)...';
+      updatePreview('pl-media', 'pl-preview');
+    };
+    document.getElementById('dl-slip').onchange = () => {
+      uploadedSlipBase64 = null;
+      document.getElementById('dl-upload-label').textContent = 'Upload packing slip photo (JPG/PNG)...';
+      updatePreview('dl-slip', 'dl-preview');
+    };
+    document.getElementById('pl-upload').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      document.getElementById('upload-label').textContent = file.name;
+      const dataUrl = await normalizeImageFileToDataUrl(file);
+      uploadedBase64 = dataUrl;
+      document.getElementById('pl-preview').src = dataUrl;
+    };
+    document.getElementById('dl-upload').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      document.getElementById('dl-upload-label').textContent = file.name;
+      const dataUrl = await normalizeImageFileToDataUrl(file);
+      uploadedSlipBase64 = dataUrl;
+      document.getElementById('dl-preview').src = dataUrl;
+    };
+
+    // Live camera capture
+    document.getElementById('cam-toggle').onclick = async () => {
+      const video = document.getElementById('cam-video');
+      const img = document.getElementById('pl-preview');
+      const snapBtn = document.getElementById('cam-snap');
+      const toggleBtn = document.getElementById('cam-toggle');
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+        video.style.display = 'none';
+        snapBtn.style.display = 'none';
+        img.style.display = 'block';
+        toggleBtn.textContent = 'Use Camera';
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        alert('Camera API not available in this browser context.');
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = camStream;
+        video.style.display = 'block';
+        img.style.display = 'none';
+        snapBtn.style.display = 'flex';
+        toggleBtn.textContent = 'Stop Cam';
+      } catch (err) {
+        alert('Camera permission denied or unavailable: ' + err.message);
+      }
+    };
+
+    document.getElementById('cam-snap').onclick = () => {
+      const video = document.getElementById('cam-video');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      uploadedBase64 = canvas.toDataURL('image/png');
+      document.getElementById('pl-preview').src = uploadedBase64;
+      document.getElementById('upload-label').textContent = 'camera_snapshot.png';
+      document.getElementById('cam-toggle').click();
+    };
+
+    // Live voice dictation for Walk Decisions
+    document.getElementById('mic-btn').onclick = () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert('SpeechRecognition is not supported in this browser; type or paste transcript lines instead.');
+        return;
+      }
+      const btn = document.getElementById('mic-btn');
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      btn.textContent = 'Listening...';
+      rec.onresult = (ev) => {
+        const text = ev.results?.[0]?.[0]?.transcript || '';
+        const box = document.getElementById('dc-transcript');
+        const ts = new Date().toISOString().slice(14, 19);
+        box.value = (box.value ? box.value + '\n' : '') + `[${ts}] SUPT-01: ${text}`;
+      };
+      rec.onend = () => { btn.textContent = 'Dictate Note'; };
+      rec.start();
+    };
+
+    // Records search & CSV import
+    document.getElementById('rec-search').oninput = (e) => {
+      renderRecordsSummary(e.target.value);
+    };
+    async function handleCsvUpload(file, kind) {
+      if (!file) return;
+      const csvText = await file.text();
+      const res = await fetch('/api/import-csv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, csvText })
+      });
+      const out = await res.json();
+      const fb = document.getElementById('csv-feedback');
+      if (!res.ok) {
+        fb.style.color = 'var(--hold)';
+        fb.textContent = out.error || 'CSV import failed';
+        return;
+      }
+      fb.style.color = 'var(--go)';
+      fb.textContent = `Imported ${out.imported} ${kind === 'schedule' ? 'schedule task(s)' : 'PO(s)'} from ${file.name}.`;
+      await loadProject();
+    }
+    document.getElementById('csv-po-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'purchase_orders');
+    document.getElementById('csv-sched-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'schedule');
+
+    document.getElementById('run-placement').onclick = runPlacement;
+    document.getElementById('run-delivery').onclick = runDelivery;
+    document.getElementById('run-decision').onclick = runDecision;
+    document.getElementById('run-locate').onclick = runLocate;
+
+    loadProject();
+  </script>
+</body>
+</html>

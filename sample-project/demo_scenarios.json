@@ -1,0 +1,71 @@
+[
+  {
+    "id": "sc-go",
+    "title": "1. Valid PDU (GO)",
+    "tool": "placement",
+    "params": {
+      "declaredZoneId": "",
+      "mediaFile": "pdu_3b_valid.png",
+      "observedTextHint": ""
+    }
+  },
+  {
+    "id": "sc-wrong-floor",
+    "title": "2. Chiller Wrong Floor (HOLD)",
+    "tool": "placement",
+    "params": {
+      "declaredZoneId": "",
+      "mediaFile": "chiller_wrong_floor.png",
+      "observedTextHint": ""
+    }
+  },
+  {
+    "id": "sc-spec-rev",
+    "title": "3. Switchgear 400A vs 600A Rev (HOLD)",
+    "tool": "placement",
+    "params": {
+      "declaredZoneId": "L3-ELEC",
+      "mediaFile": "swgr_spec_mismatch.png",
+      "observedTextHint": ""
+    }
+  },
+  {
+    "id": "sc-blur",
+    "title": "4. Blurry/Glared Photo (ESCALATE)",
+    "tool": "placement",
+    "params": {
+      "declaredZoneId": "L4-PLANT",
+      "mediaFile": "chiller_blurry_glare.png",
+      "observedTextHint": ""
+    }
+  },
+  {
+    "id": "sc-delivery",
+    "title": "5. Short & Damaged Gate Delivery",
+    "tool": "delivery",
+    "params": {
+      "poId": "",
+      "slipFile": "packing_slip_short.png",
+      "cargoTextHint": "FORKLIFT PUNCTURE ON CRATE 2",
+      "audioNoteText": "DRIVER-04 unloaded at Gate 2, only 2 breaker boxes on pallet."
+    }
+  },
+  {
+    "id": "sc-walk",
+    "title": "6. Site Walk Decision Conflicts",
+    "tool": "decision",
+    "params": {
+      "zoneId": "L3-ELEC",
+      "transcript": "[00:14-00:29] SUPT-01: Shift PDU-3A 450mm north to clear the busway drop in L3-ELEC.\n[00:35-00:51] ENG-02: Pull 2 BRK-400A-FEEDER breakers from BAY-A1-R2 for temporary test load."
+    }
+  },
+  {
+    "id": "sc-locate",
+    "title": "7. Yard Material Weather Risk",
+    "tool": "locate",
+    "params": {
+      "query": "",
+      "lookaheadDays": 14
+    }
+  }
+]

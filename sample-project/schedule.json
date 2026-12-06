@@ -1,0 +1,85 @@
+[
+  {
+    "taskId": "T-301",
+    "name": "Pour & Cure L3 Electrical Equipment Pads",
+    "zoneId": "L3-ELEC",
+    "plannedStart": "2026-12-01",
+    "plannedEnd": "2026-12-05",
+    "status": "completed",
+    "predecessors": [],
+    "criticalPath": true
+  },
+  {
+    "taskId": "T-302",
+    "name": "Stage & Anchor PDU-3B in L3-ELEC",
+    "zoneId": "L3-ELEC",
+    "itemTag": "PDU-3B",
+    "plannedStart": "2026-12-06",
+    "plannedEnd": "2026-12-07",
+    "status": "in_progress",
+    "predecessors": [
+      "T-301"
+    ],
+    "criticalPath": true
+  },
+  {
+    "taskId": "T-303",
+    "name": "L3-ELEC Busway Torque & Clearance Sign-off",
+    "zoneId": "L3-ELEC",
+    "plannedStart": "2026-12-06",
+    "plannedEnd": "2026-12-09",
+    "status": "in_progress",
+    "predecessors": [
+      "T-301"
+    ],
+    "criticalPath": true
+  },
+  {
+    "taskId": "T-304",
+    "name": "Install & Energize SWGR-M1 (600A Main Switchboard)",
+    "zoneId": "L3-ELEC",
+    "itemTag": "SWGR-M1",
+    "plannedStart": "2026-12-08",
+    "plannedEnd": "2026-12-11",
+    "status": "not_started",
+    "predecessors": [
+      "T-303"
+    ],
+    "criticalPath": true
+  },
+  {
+    "taskId": "T-306",
+    "name": "Terminate 400A Feeder Breakers (BRK-400A-FEEDER)",
+    "zoneId": "L3-ELEC",
+    "itemTag": "BRK-400A-FEEDER",
+    "plannedStart": "2026-12-10",
+    "plannedEnd": "2026-12-12",
+    "status": "not_started",
+    "predecessors": [
+      "T-304"
+    ],
+    "criticalPath": true
+  },
+  {
+    "taskId": "T-401",
+    "name": "Crane Rigging CH-04 to L4-PLANT Roof Deck",
+    "zoneId": "L4-PLANT",
+    "itemTag": "CH-04",
+    "plannedStart": "2026-12-07",
+    "plannedEnd": "2026-12-08",
+    "status": "not_started",
+    "predecessors": [],
+    "criticalPath": true
+  },
+  {
+    "taskId": "T-205",
+    "name": "Set & Pipe CRAH-2A in Data Hall 01",
+    "zoneId": "DH-01",
+    "itemTag": "CRAH-2A",
+    "plannedStart": "2026-12-10",
+    "plannedEnd": "2026-12-13",
+    "status": "not_started",
+    "predecessors": [],
+    "criticalPath": true
+  }
+]

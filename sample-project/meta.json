@@ -1,0 +1,8 @@
+{
+  "projectId": "ATLAS-DC-01",
+  "name": "Project Atlas 2-MW Edge Data Center",
+  "siteCode": "NM-DC-ATLAS",
+  "location": "Navi Mumbai, India (Synthetic Sample Project)",
+  "buildingType": "Tier-III Modular Data Center",
+  "referenceDate": "2026-12-06"
+}

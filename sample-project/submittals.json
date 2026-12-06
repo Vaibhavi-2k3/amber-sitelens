@@ -1,0 +1,95 @@
+[
+  {
+    "submittalId": "SUB-M-04",
+    "title": "400-Ton Air-Cooled Magnetic-Bearing Chiller",
+    "revision": "B",
+    "status": "approved",
+    "manufacturer": "YORK",
+    "modelNumber": "YVAA0400",
+    "catalogCode": "YVAA-400T-480V",
+    "specs": {
+      "voltage": "480V",
+      "amperage": "520A",
+      "capacity": "400T",
+      "phase": "3-Phase",
+      "frequency": "60Hz",
+      "enclosureRating": "NEMA 3R"
+    },
+    "documentRef": "SUB-M-04_YORK_Chiller_RevB.pdf",
+    "page": 4
+  },
+  {
+    "submittalId": "SUB-E-02",
+    "title": "150kVA Modular Power Distribution Unit (PDU)",
+    "revision": "C",
+    "status": "approved",
+    "manufacturer": "VERTIV",
+    "modelNumber": "PDU-150KVA-480",
+    "catalogCode": "VRT-PDU-150C",
+    "specs": {
+      "voltage": "480V",
+      "amperage": "200A",
+      "capacity": "150KVA",
+      "phase": "3-Phase",
+      "frequency": "60Hz",
+      "frontClearanceMm": 1067,
+      "sideClearanceMm": 762
+    },
+    "documentRef": "SUB-E-02_Vertiv_PDU_RevC.pdf",
+    "page": 7
+  },
+  {
+    "submittalId": "SUB-E-01-R1",
+    "title": "Main 480V Distribution Switchboard",
+    "revision": "A",
+    "status": "superseded",
+    "manufacturer": "SCHNEIDER",
+    "modelNumber": "QED2-400A-480",
+    "catalogCode": "QED2-400A",
+    "specs": {
+      "voltage": "480V",
+      "amperage": "400A",
+      "phase": "3-Phase",
+      "frequency": "60Hz"
+    },
+    "documentRef": "SUB-E-01_MainSwgr_RevA.pdf",
+    "page": 2
+  },
+  {
+    "submittalId": "SUB-E-01-R2",
+    "title": "Main 480V Distribution Switchboard (Upgraded 600A Bus)",
+    "revision": "B",
+    "status": "approved",
+    "manufacturer": "SCHNEIDER",
+    "modelNumber": "QED2-600A-480",
+    "catalogCode": "QED2-600A",
+    "specs": {
+      "voltage": "480V",
+      "amperage": "600A",
+      "phase": "3-Phase",
+      "frequency": "60Hz",
+      "frontClearanceMm": 1219
+    },
+    "documentRef": "SUB-E-01_MainSwgr_RevB.pdf",
+    "page": 3
+  },
+  {
+    "submittalId": "SUB-M-07",
+    "title": "100kW Downflow CRAH Cooling Unit",
+    "revision": "A",
+    "status": "approved",
+    "manufacturer": "STULZ",
+    "modelNumber": "ASD-100-CW",
+    "catalogCode": "STZ-CRAH-100",
+    "specs": {
+      "voltage": "480V",
+      "amperage": "95A",
+      "capacity": "100KW",
+      "phase": "3-Phase",
+      "frequency": "60Hz",
+      "enclosureRating": "NEMA 1"
+    },
+    "documentRef": "SUB-M-07_Stulz_CRAH_RevA.pdf",
+    "page": 5
+  }
+]

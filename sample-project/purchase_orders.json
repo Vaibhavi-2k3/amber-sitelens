@@ -1,0 +1,124 @@
+[
+  {
+    "poId": "PO-2026-101",
+    "vendor": "Atlas MEP Supply Pvt Ltd",
+    "status": "open",
+    "expectedDeliveryDate": "2026-12-03",
+    "lines": [
+      {
+        "lineNumber": 1,
+        "itemTag": "CH-04",
+        "manufacturer": "YORK",
+        "partNumber": "YVAA0400",
+        "description": "400-Ton Air-Cooled Chiller (4th Floor Roof Plant)",
+        "quantityOrdered": 1,
+        "quantityReceived": 1,
+        "unit": "EA",
+        "targetZoneId": "L4-PLANT",
+        "submittalId": "SUB-M-04",
+        "unitPriceUsd": 185000,
+        "indoorOnly": false
+      },
+      {
+        "lineNumber": 2,
+        "itemTag": "CH-03",
+        "manufacturer": "YORK",
+        "partNumber": "YVAA0400",
+        "description": "400-Ton Air-Cooled Chiller (3rd Floor Plant)",
+        "quantityOrdered": 1,
+        "quantityReceived": 1,
+        "unit": "EA",
+        "targetZoneId": "L3-PLANT",
+        "submittalId": "SUB-M-04",
+        "unitPriceUsd": 185000,
+        "indoorOnly": false
+      }
+    ]
+  },
+  {
+    "poId": "PO-2026-102",
+    "vendor": "VoltGrid Critical Power",
+    "status": "open",
+    "expectedDeliveryDate": "2026-12-04",
+    "lines": [
+      {
+        "lineNumber": 1,
+        "itemTag": "PDU-3A",
+        "manufacturer": "VERTIV",
+        "partNumber": "PDU-150KVA-480",
+        "description": "150kVA Modular PDU (West Aisle)",
+        "quantityOrdered": 1,
+        "quantityReceived": 1,
+        "unit": "EA",
+        "targetZoneId": "L3-ELEC",
+        "submittalId": "SUB-E-02",
+        "unitPriceUsd": 42000,
+        "indoorOnly": true
+      },
+      {
+        "lineNumber": 2,
+        "itemTag": "PDU-3B",
+        "manufacturer": "VERTIV",
+        "partNumber": "PDU-150KVA-480",
+        "description": "150kVA Modular PDU (East Aisle)",
+        "quantityOrdered": 1,
+        "quantityReceived": 1,
+        "unit": "EA",
+        "targetZoneId": "L3-ELEC",
+        "submittalId": "SUB-E-02",
+        "unitPriceUsd": 42000,
+        "indoorOnly": true
+      },
+      {
+        "lineNumber": 3,
+        "itemTag": "SWGR-M1",
+        "manufacturer": "SCHNEIDER",
+        "partNumber": "QED2-600A-480",
+        "description": "Main 480V 600A Switchboard (Rev B)",
+        "quantityOrdered": 1,
+        "quantityReceived": 1,
+        "unit": "EA",
+        "targetZoneId": "L3-ELEC",
+        "submittalId": "SUB-E-01-R2",
+        "unitPriceUsd": 96000,
+        "indoorOnly": true
+      }
+    ]
+  },
+  {
+    "poId": "PO-2026-104",
+    "vendor": "VoltGrid Critical Power",
+    "status": "open",
+    "expectedDeliveryDate": "2026-12-06",
+    "lines": [
+      {
+        "lineNumber": 1,
+        "itemTag": "BRK-400A-FEEDER",
+        "manufacturer": "SCHNEIDER",
+        "partNumber": "PJL36040U31A",
+        "description": "400A 480V Feeder Circuit Breaker Module",
+        "quantityOrdered": 4,
+        "quantityReceived": 0,
+        "unit": "EA",
+        "targetZoneId": "L3-ELEC",
+        "submittalId": "SUB-E-01-R2",
+        "unitPriceUsd": 3800,
+        "indoorOnly": true
+      },
+      {
+        "lineNumber": 2,
+        "itemTag": "CRAH-2A",
+        "manufacturer": "STULZ",
+        "partNumber": "ASD-100-CW",
+        "description": "100kW Downflow CRAH Unit (Data Hall 1)",
+        "quantityOrdered": 1,
+        "quantityReceived": 0,
+        "unit": "EA",
+        "targetZoneId": "DH-01",
+        "submittalId": "SUB-M-07",
+        "unitPriceUsd": 31500,
+        "indoorOnly": true
+      }
+    ]
+  }
+]
