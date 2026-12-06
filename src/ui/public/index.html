@@ -6,51 +6,70 @@
   <title>SiteLens — Field Verification Console</title>
   <style>
     :root {
-      --bg: #f3f2ee;
+      --bg: #f3f6fb;
       --surface: #ffffff;
-      --surface-muted: #faf9f6;
-      --ink: #16181d;
-      --ink-2: #4b525e;
-      --ink-3: #767e8c;
-      --line: #dfddd5;
-      --line-strong: #c8c5ba;
-      --blueprint-bg: #102136;
-      --blueprint-grid: rgba(125, 179, 240, 0.12);
-      --blueprint-ink: #dbeafe;
-      --amber: #c26d0a;
-      --amber-bg: #fef3c7;
-      --go: #047857;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --ink-3: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+
+      --cobalt: #2563eb;
+      --cobalt-soft: #eff6ff;
+      --cobalt-border: #bfdbfe;
+
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --go: #059669;
       --go-bg: #ecfdf5;
       --go-border: #a7f3d0;
-      --hold: #b91c1c;
+
+      --hold: #dc2626;
       --hold-bg: #fef2f2;
       --hold-border: #fecaca;
-      --warn: #b45309;
+
+      --warn: #d97706;
       --warn-bg: #fffbeb;
       --warn-border: #fde68a;
+
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --radius: 6px;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.05);
     }
 
     * { box-sizing: border-box; }
     html, body { height: 100%; }
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 400px at 10% -5%, rgba(37, 99, 235, 0.06), transparent 60%),
+        radial-gradient(800px 420px at 95% 0%, rgba(13, 148, 136, 0.06), transparent 60%),
+        var(--bg);
       color: var(--ink);
       font-family: var(--sans);
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.48;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top utility bar */
+    /* Header */
     .topbar {
-      height: 52px;
-      background: var(--surface);
+      height: 58px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
-      padding: 0 20px;
+      padding: 0 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -59,219 +78,273 @@
       top: 0;
       z-index: 20;
     }
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, #2563eb 0%, #0d9488 50%, #f59e0b 100%);
+      opacity: 0.75;
+    }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 15px;
+      color: var(--ink);
     }
     .brand-mark {
-      width: 26px;
-      height: 26px;
-      background: var(--ink);
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
       color: #fff;
-      border-radius: 5px;
+      border-radius: 8px;
       display: grid;
       place-items: center;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
     }
     .proj-tag {
       font-family: var(--mono);
       font-size: 11px;
-      color: var(--ink-2);
-      background: var(--surface-muted);
-      border: 1px solid var(--line);
-      padding: 3px 8px;
-      border-radius: 4px;
+      font-weight: 500;
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      border: 1px solid var(--cobalt-border);
+      padding: 3px 9px;
+      border-radius: 999px;
     }
     .nav-modes {
       display: flex;
       gap: 4px;
-      background: var(--bg);
-      padding: 3px;
-      border-radius: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 9px;
       border: 1px solid var(--line);
     }
     .nav-btn {
       border: none;
       background: transparent;
       color: var(--ink-2);
-      padding: 5px 12px;
+      padding: 6px 13px;
       font-size: 12px;
       font-weight: 500;
-      border-radius: 4px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      transition: all 0.15s ease;
     }
-    .nav-btn:hover { color: var(--ink); }
+    .nav-btn:hover { color: var(--ink); background: rgba(255, 255, 255, 0.6); }
     .nav-btn.active {
       background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      color: var(--cobalt);
+      box-shadow: var(--shadow-sm);
       font-weight: 600;
     }
     .mcp-status {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-family: var(--mono);
       font-size: 11px;
-      color: var(--ink-2);
+      font-weight: 600;
+      color: var(--go);
+      background: var(--go-bg);
+      border: 1px solid var(--go-border);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
     .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: var(--go);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
     }
 
-    /* Main two-column drafting layout */
+    /* Workspace Layout */
     .shell {
       display: grid;
-      grid-template-columns: 370px minmax(0, 1fr);
-      min-height: calc(100vh - 52px);
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 18px;
+      padding: 18px 22px;
+      max-width: 1580px;
+      margin: 0 auto;
     }
     @media (max-width: 1024px) {
-      .shell { grid-template-columns: 1fr; }
+      .shell { grid-template-columns: 1fr; padding: 14px; }
       .topbar { height: auto; padding: 10px 14px; flex-wrap: wrap; }
     }
 
-    /* Left capture rail */
+    /* Left Capture Rail */
     .rail {
       background: var(--surface);
-      border-right: 1px solid var(--line);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
       padding: 16px 18px;
       display: flex;
       flex-direction: column;
       gap: 16px;
+      align-self: start;
     }
     .section-label {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ink-3);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
+      letter-spacing: 0.055em;
+      margin-bottom: 7px;
     }
     .preset-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 7px;
     }
     .preset-btn {
       text-align: left;
-      background: var(--surface-muted);
+      background: var(--surface-soft);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 7px 9px;
+      border-radius: 8px;
+      padding: 8px 10px;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      transition: all 0.15s ease;
     }
-    .preset-btn:hover { border-color: var(--line-strong); background: #fff; }
-    .preset-btn.selected {
-      border-color: var(--ink);
+    .preset-btn:hover {
+      border-color: var(--cobalt-border);
       background: #fff;
-      box-shadow: inset 2px 0 0 var(--amber);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
     }
-    .preset-title { font-size: 12px; font-weight: 600; color: var(--ink); display: block; }
-    .preset-sub { font-size: 10px; color: var(--ink-3); font-family: var(--mono); }
+    .preset-btn.selected {
+      border-color: var(--cobalt);
+      background: var(--cobalt-soft);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15);
+    }
+    .preset-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .preset-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .preset-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .preset-sub { font-size: 10.5px; color: var(--ink-3); font-family: var(--mono); padding-left: 13px; display: block; }
 
     .field { margin-bottom: 12px; }
     .field label {
       display: block;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--ink-2);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
     select, input[type="text"], input[type="number"], textarea {
       width: 100%;
-      background: var(--surface-muted);
+      background: var(--surface-soft);
       color: var(--ink);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 7px 10px;
+      border-radius: 8px;
+      padding: 8px 11px;
       font-size: 12.5px;
       font-family: inherit;
       outline: none;
+      transition: border-color 0.15s, background 0.15s;
     }
     select:focus, input:focus, textarea:focus {
-      border-color: var(--ink);
+      border-color: var(--cobalt);
       background: #fff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
     }
     textarea { min-height: 96px; font-family: var(--mono); font-size: 11.5px; resize: vertical; }
 
     .upload-drop {
-      border: 1px dashed var(--line-strong);
-      border-radius: var(--radius);
-      padding: 8px 10px;
-      background: var(--surface-muted);
+      border: 1.5px dashed var(--cobalt-border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      background: var(--cobalt-soft);
       font-size: 11.5px;
-      color: var(--ink-2);
+      font-weight: 500;
+      color: var(--cobalt);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       cursor: pointer;
+      transition: background 0.15s;
     }
-    .upload-drop:hover { border-color: var(--ink); background: #fff; }
+    .upload-drop:hover { background: #dbeafe; }
     .upload-drop input { display: none; }
+
+    .btn-ghost {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .btn-ghost:hover { background: #ccfbf1; }
 
     .frame-box {
       position: relative;
-      background: #1a1d21;
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius);
+      background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+      border: 1px solid var(--line);
+      border-radius: 8px;
       overflow: hidden;
-      min-height: 156px;
+      min-height: 158px;
       display: grid;
       place-items: center;
+      padding: 8px;
     }
     .frame-box img {
       width: 100%;
       max-height: 185px;
       object-fit: contain;
       display: block;
+      border-radius: 4px;
     }
     .frame-meta {
       position: absolute;
-      bottom: 6px;
-      left: 6px;
-      right: 6px;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
       display: flex;
       justify-content: space-between;
       font-family: var(--mono);
       font-size: 10px;
-      color: #e5e7eb;
-      background: rgba(15, 18, 22, 0.78);
-      padding: 3px 7px;
-      border-radius: 4px;
-      backdrop-filter: blur(4px);
+      font-weight: 600;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--line);
+      padding: 3px 8px;
+      border-radius: 6px;
+      backdrop-filter: blur(6px);
     }
 
     .run-btn {
       width: 100%;
-      background: var(--ink);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #fff;
       border: none;
-      border-radius: var(--radius);
+      border-radius: 8px;
       padding: 10px 14px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: opacity 0.15s;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+      transition: transform 0.12s, box-shadow 0.12s;
     }
-    .run-btn:hover { opacity: 0.9; }
-    .run-btn:disabled { opacity: 0.55; cursor: wait; }
+    .run-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+    .run-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 
-    /* Right main stage */
+    /* Right Stage */
     .stage {
-      padding: 18px 22px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -282,24 +355,25 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
       overflow: hidden;
     }
     .panel-head {
-      padding: 10px 14px;
+      padding: 11px 16px;
       border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: var(--surface-muted);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
     }
     .panel-title {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       color: var(--ink);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
     .legend {
       display: flex;
@@ -307,29 +381,30 @@
       gap: 12px;
       font-size: 11px;
       color: var(--ink-2);
+      flex-wrap: wrap;
     }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    .swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
 
-    /* Architectural CAD Floorplan */
+    /* Airy Light Architectural Floorplan */
     .blueprint-wrap {
-      background: var(--blueprint-bg);
+      background: #f8fbff;
       background-image:
-        linear-gradient(var(--blueprint-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--blueprint-grid) 1px, transparent 1px);
-      background-size: 24px 24px;
-      padding: 10px;
+        linear-gradient(rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+      padding: 12px;
     }
     svg.floorplan {
       width: 100%;
-      height: 250px;
+      height: 255px;
       display: block;
     }
     .zone-group { cursor: pointer; }
-    .zone-group:hover rect.zone-box { stroke-opacity: 1; }
+    .zone-group:hover rect.zone-box { filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.1)); }
 
-    /* Verdict Sheet */
-    .verdict-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+    /* Verdict */
+    .verdict-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
     .verdict-top {
       display: flex;
       flex-wrap: wrap;
@@ -343,31 +418,44 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
-      border-radius: 4px;
+      padding: 6px 13px;
+      border-radius: 8px;
       font-family: var(--mono);
       font-size: 12.5px;
       font-weight: 700;
       letter-spacing: 0.02em;
       border: 1.5px solid;
     }
-    .stamp.go { color: var(--go); background: var(--go-bg); border-color: var(--go); }
-    .stamp.hold { color: var(--hold); background: var(--hold-bg); border-color: var(--hold); }
-    .stamp.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn); }
+    .stamp.go { color: var(--go); background: var(--go-bg); border-color: var(--go-border); }
+    .stamp.hold { color: var(--hold); background: var(--hold-bg); border-color: var(--hold-border); }
+    .stamp.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-border); }
 
     .metrics-strip {
       display: flex;
-      gap: 20px;
+      gap: 18px;
       flex-wrap: wrap;
       align-items: center;
     }
-    .metric {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric-k { font-size: 10px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-v { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--ink); }
+
+    .action-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .action-pill {
+      background: var(--surface-soft);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .metric-k { font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
-    .metric-v { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink); }
+    .action-pill:hover { background: #fff; box-shadow: var(--shadow-sm); }
+    .action-pill.danger { color: var(--hold); background: var(--hold-bg); border-color: var(--hold-border); }
+    .action-pill.success { color: var(--go); background: var(--go-bg); border-color: var(--go-border); }
+    .action-pill.amber { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-border); }
 
     .conf-grid {
       display: grid;
@@ -376,15 +464,15 @@
     }
     @media (max-width: 760px) { .conf-grid { grid-template-columns: 1fr 1fr; } }
     .conf-cell {
-      background: var(--surface-muted);
+      background: var(--surface-soft);
       border: 1px solid var(--line);
-      border-radius: 5px;
-      padding: 7px 9px;
+      border-radius: 8px;
+      padding: 8px 10px;
     }
-    .conf-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); margin-bottom: 5px; }
+    .conf-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); margin-bottom: 6px; }
     .conf-head strong { font-family: var(--mono); color: var(--ink); }
-    .meter { height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; }
-    .meter > i { display: block; height: 100%; background: var(--ink); transition: width 0.25s; }
+    .meter { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .meter > i { display: block; height: 100%; border-radius: 99px; transition: width 0.25s; }
 
     .findings-cols {
       display: grid;
@@ -395,18 +483,18 @@
 
     .finding {
       border: 1px solid var(--line);
-      border-radius: 5px;
-      padding: 9px 11px;
+      border-radius: 8px;
+      padding: 10px 12px;
       background: var(--surface);
       margin-bottom: 8px;
     }
-    .finding.critical { background: var(--hold-bg); border-color: var(--hold-border); border-left: 3px solid var(--hold); }
-    .finding.warning { background: var(--warn-bg); border-color: var(--warn-border); border-left: 3px solid var(--warn); }
-    .finding.ok { background: var(--go-bg); border-color: var(--go-border); border-left: 3px solid var(--go); }
+    .finding.critical { background: var(--hold-bg); border-color: var(--hold-border); border-left: 4px solid var(--hold); }
+    .finding.warning { background: var(--warn-bg); border-color: var(--warn-border); border-left: 4px solid var(--warn); }
+    .finding.ok { background: var(--go-bg); border-color: var(--go-border); border-left: 4px solid var(--go); }
     .finding-code { font-family: var(--mono); font-size: 10.5px; font-weight: 700; margin-bottom: 3px; }
     .finding-text { font-size: 12.5px; color: var(--ink); }
     .finding-diff {
-      margin-top: 5px;
+      margin-top: 6px;
       font-family: var(--mono);
       font-size: 11px;
       color: var(--ink-2);
@@ -418,38 +506,39 @@
     .action-item {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
-      padding: 7px 9px;
+      gap: 9px;
+      padding: 8px 10px;
       border: 1px solid var(--line);
-      border-radius: 5px;
-      background: var(--surface-muted);
-      margin-bottom: 6px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      margin-bottom: 7px;
       font-size: 12px;
     }
     .action-bullet {
       font-family: var(--mono);
       font-size: 10px;
       font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 3px;
-      background: var(--ink);
-      color: #fff;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border: 1px solid var(--cobalt-border);
       flex-shrink: 0;
       margin-top: 1px;
     }
 
-    /* Bottom tabbed evidence/system inspector */
+    /* Tabbed Inspector */
     .subtabs {
       display: flex;
       border-bottom: 1px solid var(--line);
-      background: var(--surface-muted);
-      padding: 0 12px;
-      gap: 4px;
+      background: var(--surface-soft);
+      padding: 0 14px;
+      gap: 6px;
     }
     .subtab {
       border: none;
       background: transparent;
-      padding: 9px 12px;
+      padding: 10px 12px;
       font-size: 12px;
       font-weight: 500;
       color: var(--ink-2);
@@ -457,11 +546,11 @@
       border-bottom: 2px solid transparent;
     }
     .subtab.active {
-      color: var(--ink);
+      color: var(--cobalt);
       font-weight: 600;
-      border-bottom-color: var(--amber);
+      border-bottom-color: var(--cobalt);
     }
-    .tab-pane { padding: 12px 14px; display: none; max-height: 290px; overflow: auto; }
+    .tab-pane { padding: 14px 16px; display: none; max-height: 300px; overflow: auto; }
     .tab-pane.active { display: block; }
 
     table.data-table {
@@ -486,22 +575,24 @@
     .src-badge {
       font-family: var(--mono);
       font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 3px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      color: var(--ink-2);
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      border: 1px solid #c7d2fe;
+      color: var(--indigo);
       text-transform: uppercase;
     }
     pre.json-view {
       margin: 0;
-      background: #15181c;
-      color: #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid var(--line);
       padding: 12px;
-      border-radius: 5px;
+      border-radius: 8px;
       font-family: var(--mono);
       font-size: 11px;
-      line-height: 1.45;
+      line-height: 1.5;
       overflow: auto;
     }
   </style>
@@ -510,7 +601,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
           <circle cx="12" cy="12" r="3"/>
         </svg>
@@ -542,7 +633,7 @@
 
       <div id="form-placement">
         <div class="field">
-          <label for="pl-zone">Staged Zone (click map or select)</label>
+          <label for="pl-zone">Staged Zone (click floorplan or select)</label>
           <select id="pl-zone"></select>
         </div>
         <div class="field">
@@ -550,25 +641,25 @@
           <select id="pl-media"></select>
         </div>
         <div class="field">
-          <div style="display:flex;gap:6px;align-items:stretch">
+          <div style="display:flex;gap:7px;align-items:stretch">
             <label class="upload-drop" style="flex:1">
               <span id="upload-label">Upload site photo (JPG/PNG)...</span>
               <span class="src-badge">IMG</span>
               <input type="file" id="pl-upload" accept="image/*" capture="environment" />
             </label>
-            <button type="button" id="cam-toggle" class="preset-btn" style="padding:6px 10px;font-size:11.5px;font-weight:600;white-space:nowrap">Use Camera</button>
+            <button type="button" id="cam-toggle" class="btn-ghost">Use Camera</button>
           </div>
         </div>
         <div class="field">
           <div class="frame-box">
             <img id="pl-preview" alt="Captured nameplate" />
-            <video id="cam-video" autoplay playsinline style="display:none;width:100%;max-height:185px;object-fit:cover"></video>
+            <video id="cam-video" autoplay playsinline style="display:none;width:100%;max-height:185px;object-fit:cover;border-radius:4px"></video>
             <div class="frame-meta" id="pl-frame-meta">
               <span>Ready</span>
               <span>QR + OCR</span>
             </div>
           </div>
-          <button type="button" id="cam-snap" class="run-btn" style="display:none;margin-top:6px;background:var(--amber)">Capture Snapshot</button>
+          <button type="button" id="cam-snap" class="run-btn" style="display:none;margin-top:7px;background:linear-gradient(135deg,#0d9488,#0f766e)">Capture Snapshot</button>
         </div>
         <div class="field">
           <label for="pl-hint">Supplementary Field Note (optional)</label>
@@ -619,11 +710,11 @@
           <select id="dc-zone"></select>
         </div>
         <div class="field">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
             <label for="dc-transcript" style="margin:0">Walk Audio Transcript (Synthetic Speakers)</label>
-            <button type="button" id="mic-btn" class="preset-btn" style="padding:3px 8px;font-size:11px;font-weight:600">Dictate Note</button>
+            <button type="button" id="mic-btn" class="btn-ghost" style="padding:3px 9px;font-size:11px">Dictate Note</button>
           </div>
-          <textarea id="dc-transcript" style="min-height:170px"></textarea>
+          <textarea id="dc-transcript" style="min-height:175px"></textarea>
         </div>
         <button class="run-btn" id="run-decision">Extract & Check Conflicts</button>
       </div>
@@ -641,9 +732,9 @@
       </div>
     </aside>
 
-    <!-- Main Engineering Stage -->
+    <!-- Main Stage -->
     <main class="stage">
-      <!-- Site Blueprint -->
+      <!-- Light Architectural Blueprint -->
       <section class="panel">
         <div class="panel-head">
           <div class="panel-title">
@@ -651,9 +742,11 @@
             <span class="proj-tag" id="map-subtitle">Click any zone to target</span>
           </div>
           <div class="legend">
-            <span><i class="swatch" style="background:#10b981"></i> Expected</span>
-            <span><i class="swatch" style="background:#ef4444"></i> Mismatched Staged</span>
-            <span><i class="swatch" style="background:#60a5fa"></i> Selected</span>
+            <span><i class="swatch" style="background:#0284c7"></i> Mechanical</span>
+            <span><i class="swatch" style="background:#6d28d9"></i> Electrical / Data</span>
+            <span><i class="swatch" style="background:#d97706"></i> Yard Bays</span>
+            <span><i class="swatch" style="background:#059669"></i> Expected</span>
+            <span><i class="swatch" style="background:#dc2626"></i> Mismatch</span>
           </div>
         </div>
         <div class="blueprint-wrap">
@@ -733,14 +826,22 @@
     let lastResult = null;
     let camStream = null;
 
-    const PRESET_LABELS = {
-      'sc-go': ['PDU-3B · Valid', 'L3-ELEC · GO'],
-      'sc-wrong-floor': ['CH-04 · Wrong Floor', 'L3 vs L4 · HOLD'],
-      'sc-spec-rev': ['SWGR-M1 · Spec Drift', '400A vs 600A'],
-      'sc-blur': ['Glared Capture', 'QC Escalation'],
-      'sc-delivery': ['PO-104 · Gate Check', 'Short + Damaged'],
-      'sc-walk': ['Site Walk Audio', 'NEC + Spares'],
-      'sc-locate': ['Yard Lookahead', 'Weather Risk'],
+    const PRESET_META = {
+      'sc-go': ['PDU-3B · Valid', 'L3-ELEC · GO', '#059669'],
+      'sc-wrong-floor': ['CH-04 · Wrong Floor', 'L3 vs L4 · HOLD', '#dc2626'],
+      'sc-spec-rev': ['SWGR-M1 · Spec Drift', '400A vs 600A', '#dc2626'],
+      'sc-blur': ['Glared Capture', 'QC Escalation', '#d97706'],
+      'sc-delivery': ['PO-104 · Gate Check', 'Short + Damaged', '#2563eb'],
+      'sc-walk': ['Site Walk Audio', 'NEC + Spares', '#4f46e5'],
+      'sc-locate': ['Yard Lookahead', 'Weather Risk', '#0d9488'],
+    };
+
+    const ZONE_PALETTE = {
+      plant_room:      { fill: '#f0f9ff', stroke: '#0284c7', badge: '#0369a1' },
+      electrical_room: { fill: '#f5f3ff', stroke: '#6d28d9', badge: '#5b21b6' },
+      data_hall:       { fill: '#f0fdfa', stroke: '#0d9488', badge: '#0f766e' },
+      laydown_yard:    { fill: '#fffbeb', stroke: '#d97706', badge: '#b45309' },
+      gatehouse:       { fill: '#eff6ff', stroke: '#2563eb', badge: '#1d4ed8' },
     };
 
     async function loadProject() {
@@ -791,40 +892,43 @@
       for (const sheet of projectData.bundle.drawings) {
         for (const z of sheet.zones) {
           const r = z.svgRect;
-          let fill = 'rgba(20, 42, 68, 0.85)';
-          let stroke = '#476b94';
-          let strokeW = 1.5;
+          const pal = ZONE_PALETTE[z.zoneType] || ZONE_PALETTE.electrical_room;
+          let fill = pal.fill;
+          let stroke = pal.stroke;
+          let strokeW = 1.6;
+          let titleColor = pal.badge;
 
           if (selectedZone && z.zoneId === selectedZone) {
-            stroke = '#60a5fa';
-            strokeW = 2.2;
+            stroke = '#2563eb';
+            strokeW = 2.6;
           }
           if (expectedZone && z.zoneId === expectedZone) {
-            fill = 'rgba(16, 185, 129, 0.22)';
-            stroke = '#10b981';
-            strokeW = 2.5;
+            fill = '#ecfdf5';
+            stroke = '#059669';
+            strokeW = 2.8;
+            titleColor = '#047857';
           }
           if (observedZone && z.zoneId === observedZone && observedZone !== expectedZone) {
-            fill = 'rgba(239, 68, 68, 0.24)';
-            stroke = '#ef4444';
-            strokeW = 2.5;
+            fill = '#fef2f2';
+            stroke = '#dc2626';
+            strokeW = 2.8;
+            titleColor = '#b91c1c';
           }
 
           items.push(`
             <g class="zone-group" data-zone="${z.zoneId}">
-              <rect class="zone-box" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4"
+              <rect class="zone-box" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"
                 fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />
-              <text x="${r.x + 10}" y="${r.y + 20}" fill="#f8fafc" font-size="11.5" font-weight="700" font-family="monospace">${z.zoneId}</text>
-              <text x="${r.x + r.w - 10}" y="${r.y + 20}" text-anchor="end" fill="#93c5fd" font-size="9.5" font-family="monospace">${sheet.drawingId} · ${z.gridRef}</text>
-              <text x="${r.x + 10}" y="${r.y + 39}" fill="#cbd5e1" font-size="10.5">${z.roomName}</text>
-              <text x="${r.x + 10}" y="${r.y + 56}" fill="#94a3b8" font-size="9.5">${z.floor}</text>
-              <text x="${r.x + 10}" y="${r.y + r.h - 14}" fill="#fbbf24" font-size="10" font-family="monospace">${z.expectedTags.join(' · ') || 'STAGING BAY'}</text>
+              <text x="${r.x + 12}" y="${r.y + 22}" fill="${titleColor}" font-size="12" font-weight="700" font-family="monospace">${z.zoneId}</text>
+              <text x="${r.x + r.w - 12}" y="${r.y + 22}" text-anchor="end" fill="#64748b" font-size="9.5" font-family="monospace">${sheet.drawingId} · ${z.gridRef}</text>
+              <text x="${r.x + 12}" y="${r.y + 42}" fill="#0f172a" font-size="11" font-weight="600">${z.roomName}</text>
+              <text x="${r.x + 12}" y="${r.y + 59}" fill="#475569" font-size="10">${z.floor}</text>
+              <text x="${r.x + 12}" y="${r.y + r.h - 14}" fill="${titleColor}" font-size="10" font-weight="600" font-family="monospace">${z.expectedTags.join(' · ') || 'STAGING BAY'}</text>
             </g>
           `);
         }
       }
 
-      // Draw mismatch connector line if staged in wrong zone
       if (expectedZone && observedZone && expectedZone !== observedZone) {
         const findCenter = (id) => {
           for (const s of projectData.bundle.drawings) {
@@ -839,11 +943,11 @@
           items.push(`
             <defs>
               <marker id="arrow-relocate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
               </marker>
             </defs>
             <line x1="${c1.x}" y1="${c1.y}" x2="${c2.x}" y2="${c2.y}"
-              stroke="#f87171" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-relocate)" />
+              stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrow-relocate)" />
           `);
         }
       }
@@ -863,11 +967,17 @@
       const container = document.getElementById('scenario-buttons');
       container.innerHTML = '';
       for (const sc of projectData.scenarios || []) {
-        const [title, sub] = PRESET_LABELS[sc.id] || [sc.title, sc.tool];
+        const [title, sub, dotColor] = PRESET_META[sc.id] || [sc.title, sc.tool, '#2563eb'];
         const btn = document.createElement('button');
         btn.className = 'preset-btn';
         btn.dataset.id = sc.id;
-        btn.innerHTML = `<span class="preset-title">${title}</span><span class="preset-sub">${sub}</span>`;
+        btn.innerHTML = `
+          <span class="preset-head">
+            <i class="preset-dot" style="background:${dotColor}"></i>
+            <span class="preset-title">${title}</span>
+          </span>
+          <span class="preset-sub">${sub}</span>
+        `;
         btn.onclick = () => {
           document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
           btn.classList.add('selected');
@@ -892,13 +1002,14 @@
       switchTab(sc.tool);
       if (sc.tool === 'placement') {
         uploadedBase64 = null;
-        document.getElementById('upload-label').textContent = 'Upload custom PNG nameplate...';
+        document.getElementById('upload-label').textContent = 'Upload site photo (JPG/PNG)...';
         document.getElementById('pl-zone').value = sc.params.declaredZoneId || '';
         document.getElementById('pl-media').value = sc.params.mediaFile || '';
         document.getElementById('pl-hint').value = sc.params.observedTextHint || '';
         updatePreview('pl-media', 'pl-preview');
         runPlacement();
       } else if (sc.tool === 'delivery') {
+        uploadedSlipBase64 = null;
         document.getElementById('dl-po').value = sc.params.poId || '';
         document.getElementById('dl-slip').value = sc.params.slipFile || '';
         document.getElementById('dl-slip-text').value = sc.params.packingSlipText || '';
@@ -941,7 +1052,7 @@
           <td><code>${r.itemTag}</code></td>
           <td><code>${r.currentZoneId}</code> · ${r.bayCode}</td>
           <td>qty=${r.quantity} · ${r.condition}</td>
-          <td>${r.isIndoorOnly && !r.isWeatherProtected ? '<span style="color:var(--hold);font-weight:600">EXPOSED</span>' : 'Protected'}</td>
+          <td>${r.isIndoorOnly && !r.isWeatherProtected ? '<span style="color:var(--hold);font-weight:700">EXPOSED</span>' : '<span style="color:var(--go);font-weight:600">Protected</span>'}</td>
         </tr>`);
       const rfiRows = (b.openRfis || [])
         .filter(r => !q || `${r.rfiId} ${r.subject} ${r.zoneId} ${r.relatedTags.join(' ')}`.toLowerCase().includes(q))
@@ -1064,7 +1175,7 @@
       if (data.extractedEvidence?.imageQuality) {
         const q = data.extractedEvidence.imageQuality;
         document.getElementById('pl-frame-meta').innerHTML =
-          `<span>${q.width}x${q.height} · BlurVar ${q.blurVariance}</span><span>QC ${q.passed ? 'PASS' : 'FAIL'} (${pct(q.qualityScore)}%)</span>`;
+          `<span>${q.width}x${q.height} · BlurVar ${q.blurVariance}</span><span style="color:${q.passed ? 'var(--go)' : 'var(--hold)'}">QC ${q.passed ? 'PASS' : 'FAIL'} (${pct(q.qualityScore)}%)</span>`;
       }
 
       const statusLabel = data.decision || data.gateDecision || data.status;
@@ -1118,7 +1229,7 @@
       `).join('');
 
       const weatherHit = (data.matches || []).find(m => m.riskFlags?.some(r => r.code === 'WEATHER_EXPOSURE'));
-      const canRaiseRfi = (data.discrepancies || []).length > 0 && (data.tool === 'verify_site_placement' || data.tool === 'capture_field_decision');
+      const canRaiseRfi = discrepancies.length > 0 && (data.tool === 'verify_site_placement' || data.tool === 'capture_field_decision');
       const canPostReceipt = data.tool === 'verify_delivery_receipt' && data.poId && (data.reconciledLines || []).some(l => l.quantityShippedNow > 0 && l.status !== 'unordered_item');
 
       document.getElementById('verdict-panel').innerHTML = `
@@ -1126,29 +1237,29 @@
           <span class="stamp ${cls}">${statusLabel}</span>
           ${itemMeta}
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button type="button" class="preset-btn" onclick="exportCurrentReport()" style="padding:5px 10px;font-weight:600">Export Report (.md)</button>
-          ${canRaiseRfi ? `<button type="button" class="preset-btn" onclick="raiseFieldRfi()" style="padding:5px 10px;font-weight:600;border-color:var(--hold);color:var(--hold)">Raise Tracked Field RFI</button>` : ''}
-          ${canPostReceipt ? `<button type="button" class="preset-btn" onclick="commitAcceptedDelivery()" style="padding:5px 10px;font-weight:600;border-color:var(--go);color:var(--go)">Post Shipped Qty to PO & Yard</button>` : ''}
-          ${weatherHit ? `<button type="button" class="preset-btn" onclick="relocateIndoor('${weatherHit.itemTag}')" style="padding:5px 10px;font-weight:600;border-color:var(--amber);color:var(--amber)">Move ${weatherHit.itemTag} Indoors (YARD-INDOOR-A1)</button>` : ''}
+        <div class="action-bar">
+          <button type="button" class="action-pill" onclick="exportCurrentReport()">Export Report (.md)</button>
+          ${canRaiseRfi ? `<button type="button" class="action-pill danger" onclick="raiseFieldRfi()">Raise Tracked Field RFI</button>` : ''}
+          ${canPostReceipt ? `<button type="button" class="action-pill success" onclick="commitAcceptedDelivery()">Post Shipped Qty to PO & Yard</button>` : ''}
+          ${weatherHit ? `<button type="button" class="action-pill amber" onclick="relocateIndoor('${weatherHit.itemTag}')">Move ${weatherHit.itemTag} Indoors (YARD-INDOOR-A1)</button>` : ''}
           <span id="action-feedback" style="font-size:11.5px;color:var(--go);font-family:var(--mono)"></span>
         </div>
         <div class="conf-grid">
           <div class="conf-cell">
             <div class="conf-head"><span>Overall Confidence</span><strong>${pct(c.overall)}%</strong></div>
-            <div class="meter"><i style="width:${pct(c.overall)}%"></i></div>
+            <div class="meter"><i style="width:${pct(c.overall)}%;background:#2563eb"></i></div>
           </div>
           <div class="conf-cell">
             <div class="conf-head"><span>Perception QC</span><strong>${pct(c.perceptionQuality)}%</strong></div>
-            <div class="meter"><i style="width:${pct(c.perceptionQuality)}%"></i></div>
+            <div class="meter"><i style="width:${pct(c.perceptionQuality)}%;background:#0d9488"></i></div>
           </div>
           <div class="conf-cell">
             <div class="conf-head"><span>Entity Match</span><strong>${pct(c.entityMatchScore)}%</strong></div>
-            <div class="meter"><i style="width:${pct(c.entityMatchScore)}%"></i></div>
+            <div class="meter"><i style="width:${pct(c.entityMatchScore)}%;background:#6366f1"></i></div>
           </div>
           <div class="conf-cell">
             <div class="conf-head"><span>Spec Coverage</span><strong>${pct(c.specCompleteness)}%</strong></div>
-            <div class="meter"><i style="width:${pct(c.specCompleteness)}%"></i></div>
+            <div class="meter"><i style="width:${pct(c.specCompleteness)}%;background:#d97706"></i></div>
           </div>
         </div>
         ${data.humanHandoffReason ? `<div class="finding warning" style="margin:0"><div class="finding-code">HUMAN HANDOFF REASON</div><div class="finding-text">${data.humanHandoffReason}</div></div>` : ''}
@@ -1277,7 +1388,6 @@
             resolve(dataUrl);
             return;
           }
-          // Convert WebP/HEIC/other browser images to PNG via offscreen canvas
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
@@ -1321,7 +1431,6 @@
       document.getElementById('dl-preview').src = dataUrl;
     };
 
-    // Live camera capture
     document.getElementById('cam-toggle').onclick = async () => {
       const video = document.getElementById('cam-video');
       const img = document.getElementById('pl-preview');
@@ -1364,7 +1473,6 @@
       document.getElementById('cam-toggle').click();
     };
 
-    // Live voice dictation for Walk Decisions
     document.getElementById('mic-btn').onclick = () => {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
@@ -1386,7 +1494,6 @@
       rec.start();
     };
 
-    // Records search & CSV import
     document.getElementById('rec-search').oninput = (e) => {
       renderRecordsSummary(e.target.value);
     };
