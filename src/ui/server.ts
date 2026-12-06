@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readAuditEntries } from "../core/audit-log.js";
 import { purchaseOrdersFromCsv, scheduleFromCsv, submittalsFromCsv } from "../core/csv-parser.js";
+import { extractSubmittalFromPdfBuffer } from "../core/pdf-submittal.js";
 import {
   addSubmittalToProject,
   addZoneToProject,
@@ -411,6 +412,42 @@ export function startWorkbenchServer(
         const body = await readBody(req);
         const report = generateMarkdownReport(activeProjectDir, body);
         sendJson(res, 200, report);
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/import-pdf-submittal") {
+        const body = await readBody(req);
+        const rawB64 = typeof body.pdfBase64 === "string" ? body.pdfBase64 : "";
+        const clean = rawB64.replace(/^data:application\/pdf;base64,/i, "");
+        if (!clean) {
+          sendJson(res, 400, { error: "Missing PDF base64 payload." });
+          return;
+        }
+        const pdfBuf = Buffer.from(clean, "base64");
+        const filename = path.basename(
+          typeof body.filename === "string" ? body.filename : `submittal_${Date.now()}.pdf`
+        );
+        const docsDir = path.join(activeProjectDir, "submittals");
+        fs.mkdirSync(docsDir, { recursive: true });
+        fs.writeFileSync(path.join(docsDir, filename), pdfBuf);
+
+        const extracted = await extractSubmittalFromPdfBuffer(pdfBuf, {
+          filename,
+          submittalIdOverride:
+            typeof body.submittalId === "string" && body.submittalId.trim()
+              ? body.submittalId.trim()
+              : undefined,
+          revisionOverride:
+            typeof body.revision === "string" && body.revision.trim()
+              ? body.revision.trim()
+              : undefined,
+        });
+        const saved = addSubmittalToProject(activeProjectDir, extracted.submittal);
+        sendJson(res, 200, {
+          submittal: saved,
+          extractedPageCount: extracted.extractedPageCount,
+          mode: extracted.mode,
+        });
         return;
       }
 

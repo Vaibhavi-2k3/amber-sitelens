@@ -3,9 +3,9 @@
 **Contextual Intelligence Agent for Construction & Data Center Job Sites**  
 *Kaya AI Grand Challenge (Edition 2) — Track 02: Contextual Intelligence*
 
-**Amber SiteLens** bridges the gap between **what the physical job site shows** (equipment nameplates, room QR stickers, paper packing slips, cargo damage, and synthetic-voice site walk notes) and **what Amber's project systems know** (Purchase Orders, Approved Submittals, Drawings/Zones, Construction Schedule, Yard Inventory, and Open RFIs).
+**Amber SiteLens** bridges the gap between **what the physical job site shows** (equipment nameplates, room QR stickers, paper packing slips, cargo damage, and site walk notes/audio) and **what Amber's project systems know** (Purchase Orders, Approved Submittals & Vendor PDFs, Drawings/Zones, Construction Schedule, Yard Inventory, and Open RFIs).
 
-Built as an **MCP-native agent** (`@modelcontextprotocol/sdk`) with a **daylight-readable Field Verification Console** and **CLI**, SiteLens runs a pixel-level image quality gate, deterministic cross-system entity linking, calibrated confidence scoring, and strict human handoffs—**100% offline by default**, with optional pluggable Gemini/OpenAI multimodal vision.
+Built as an **MCP-native agent** (`@modelcontextprotocol/sdk`) with a **daylight-readable Multi-Project Field Verification Console** and **CLI**, SiteLens runs a pixel-level image quality gate, deterministic cross-system entity linking, calibrated confidence scoring, and strict human handoffs—**100% offline by default**, with optional pluggable Gemini/OpenAI multimodal vision & PDF extraction.
 
 ---
 
@@ -25,7 +25,7 @@ SiteLens catches every one of those mismatches with **exact document/photo/row/t
 ## Architecture
 
 ```
-Site Evidence (Phone JPG/PNG, Live Camera, QR Sticker, Packing Slip, Walk Transcript)
+Site Evidence (Phone JPG/PNG, Live Camera, QR Sticker, Packing Slip, Walk Audio/Text)
         │
         ▼
 ┌───────────────────────────────────────────────────────────────────────────┐
@@ -33,21 +33,24 @@ Site Evidence (Phone JPG/PNG, Live Camera, QR Sticker, Packing Slip, Walk Transc
 │  • image-decoder.ts   : PNG & JPEG decoding, high-res downscale, stretch  │
 │  • image-quality.ts   : Laplacian sharpness variance, glare & dark checks │
 │  • qr-reader.ts       : Full-frame & quadrant jsQR decoding               │
-│  • vision-adapter.ts  : Offline Tesseract OCR (+ contrast retry) or VLM   │
+│  • vision-adapter.ts  : Offline Tesseract OCR (+ contrast/invert retry)   │
+│                         or Gemini/OpenAI VLM + Audio transcription        │
 │  • field-parser.ts    : Tag, model, part#, rev, voltage/amps/kVA & slip   │
 └───────────────────────────────────────────────────────────────────────────┘
         │
         ▼
 ┌───────────────────────────────────────────────────────────────────────────┐
-│ 2. Cross-System Resolver & Rule Engine (src/core/ + src/workflows/)       │
+│ 2. Cross-System Resolver, Ingestion & Rule Engine (src/core/ + workflows/)│
+│  • project-manager.ts : Multi-project workspaces, zones, QR sticker PNGs  │
 │  • project-store.ts   : Loads JSON or Procore/Excel/P6 CSV exports        │
+│  • pdf-submittal.ts   : Extracts specs & pages from raw datasheet PDFs    │
 │  • entity-resolver.ts : Normalized/fuzzy/token matching + margin check    │
 │  • privacy.ts         : Synthetic actor IDs + email/phone/GPS redaction   │
 │  • audit-log.ts       : Immutable JSONL trail (.sitelens/audit.jsonl)     │
 └───────────────────────────────────────────────────────────────────────────┘
         │
         ├──▶ MCP Server (src/mcp/server.ts) — 6 tools callable by Amber
-        ├──▶ Field Console UI (src/ui/)     — CAD blueprint, camera, CSV, RFIs
+        ├──▶ Field Console UI (src/ui/)     — Light CAD map, camera, CSV/PDF, QR
         └──▶ CLI (src/cli/index.ts)         — Terminal automation & CI checks
 ```
 
@@ -63,20 +66,20 @@ All tools validate inputs with `zod`, return structured JSON (`structuredContent
 | `verify_delivery_receipt` | Gatehouse receiving & OS&D | Auto-detects PO, reconciles packing slip lines (tolerating 1-char OCR noise while catching unordered items), flags shortages/overages/cargo damage, recommends staging bay by schedule urgency & `indoorOnly`. |
 | `capture_field_decision` | Site walk voice -> records | Redacts PII, parses timestamped synthetic-role decisions, checks NEC front-clearance conflicts & critical-path spares reservations, requires human approval (`requiresHumanApproval: true`). |
 | `locate_site_material` | Yard & laydown tracking | Locates staged stock with last-seen bay/device/photo, flags indoor gear exposed outdoors (`WEATHER_EXPOSURE`) and critical-path lookahead staging gaps. |
-| `commit_site_action` | Closed-loop human sign-off | Commits human-approved yard relocations, posts accepted PO/inventory receipts, or raises tracked Field RFIs with generated Markdown reports in `.sitelens/reports/`. |
+| `commit_site_action` | Closed-loop human sign-off | Commits yard relocations, posts accepted PO/inventory receipts, raises tracked Field RFIs (`.sitelens/reports/*.md`), and resolves/closes RFIs (`resolve_rfi`). |
 | `get_project_context` | Project & audit inspector | Returns loaded project counts, zones, and recent `.sitelens/audit.jsonl` entries. |
 
 ---
 
 ## AI Models, Cost & Response Time
 
-SiteLens runs **100% offline by default** and optionally upgrades OCR/transcription to a multimodal VLM when an API key is provided (`GEMINI_API_KEY` or `OPENAI_API_KEY`):
+SiteLens runs **100% offline by default** and optionally upgrades OCR, audio, and scanned PDF ingestion to a multimodal VLM when an API key is provided (`GEMINI_API_KEY` or `OPENAI_API_KEY`, configurable in env or via the UI's **AI Engine** modal):
 
-| Mode | Perception / Vision | Linking & Verification | Typical Latency | Est. Cost / Run |
+| Mode | Perception / Vision / PDF | Linking & Verification | Typical Latency | Est. Cost / Run |
 |---|---|---|---|---|
-| `local_ocr_deterministic` *(Default)* | `tesseract.js` v6 (`@tesseract.js-data/eng`) + `jsQR` + Laplacian QC | Deterministic Entity Resolver & Rule Engine | ~350–950 ms | **$0.0000** |
-| `gemini_vlm` (`GEMINI_API_KEY`) | `gemini-2.5-flash` + `jsQR` + Laplacian QC | Deterministic Entity Resolver & Rule Engine | ~1.2–2.5 s | **~$0.0004** |
-| `openai_vlm` (`OPENAI_API_KEY`) | `gpt-4.1-mini` + `jsQR` + Laplacian QC | Deterministic Entity Resolver & Rule Engine | ~1.5–3.0 s | **~$0.0008** |
+| `local_ocr_deterministic` *(Default)* | `tesseract.js` v6 (`@tesseract.js-data/eng`) + `jsQR` + `unpdf` + Laplacian QC | Deterministic Entity Resolver & Rule Engine | ~350–950 ms | **$0.0000** |
+| `gemini_vlm` (`GEMINI_API_KEY`) | `gemini-2.5-flash` + `jsQR` + `unpdf` + Laplacian QC | Deterministic Entity Resolver & Rule Engine | ~1.2–2.5 s | **~$0.0004** |
+| `openai_vlm` (`OPENAI_API_KEY`) | `gpt-4.1-mini` + `jsQR` + `unpdf` + Laplacian QC | Deterministic Entity Resolver & Rule Engine | ~1.5–3.0 s | **~$0.0008** |
 
 Every tool response reports exact execution telemetry (`mode`, `visionModel`, `reasoningEngine`, `latencyMs`, `estimatedCostUsd`).
 
@@ -94,36 +97,32 @@ pnpm install
 pnpm run build
 ```
 
-### 2. Run the Automated Test Suite (12 tests, offline)
+### 2. Run the Automated Test Suite (14 tests, offline)
 ```bash
-pnpm test
-# or directly:
 npx tsx --test tests/sitelens.test.ts
 ```
-Includes tests for real PNG & JPEG captures, wrong-floor detection, spec/revision drift, blurry/glared photo refusal, ambiguous unit refusal, unseen temporary project bundles, CSV PO/Schedule imports, closed-loop RFI/yard commits, and a live stdio MCP client-server integration test.
+Covers real PNG & JPEG captures, wrong-floor detection, spec/revision drift, blurry/glared photo refusal, ambiguous unit refusal, unseen temporary project bundles, CSV PO/Submittal/Schedule imports, raw vendor datasheet PDF extraction, printable QR PNGs, closed-loop RFI creation/closure & yard commits, and a live stdio MCP client-server integration test.
 
 ### 3. Run the 7-Scenario CLI Demo
 ```bash
 npx tsx src/scripts/run-demo.ts
 ```
 
-### 4. Launch the Field Verification Console UI
+### 4. Launch the Multi-Project Field Verification Console UI
 ```bash
 npx tsx src/ui/server.ts
 # Open http://127.0.0.1:4310
 ```
-Features:
-- Interactive CAD blueprint floorplan (click any zone to target; displays relocation vector on wrong-floor mismatches)
-- Live device camera snapshot (`getUserMedia`) + mobile `capture="environment"` JPG/PNG/WebP upload
-- Voice dictation (`SpeechRecognition`) for site walk notes
-- Procore/Excel/P6 **CSV Import** (`purchase_orders.csv`, `schedule.csv`) and live project search
-- One-click **Raise Tracked Field RFI**, **Post Shipped Qty to PO & Yard**, **Move Indoors**, and **Export Report (.md)**
+Console highlights:
+- **Multi-Project Switcher & Builder (`+ New Project`, `+ Zone`):** Spin up real job sites and lay out custom zones on the discipline-coded light architectural floorplan.
+- **Printable QR Zone Stickers (`Print QR Stickers`):** Generate scannable `SITELENS:ZONE=...` PNG tags to tape on site rooms and yard bays.
+- **Live Camera & Universal Photo Capture:** Webcam snapshots (`getUserMedia`) + mobile `capture="environment"` JPG/PNG/WebP uploads (auto-persisted to `field-media/`).
+- **Real Document Ingestion:** Import **PO CSV**, **Submittals CSV**, **Schedule CSV**, and raw **Vendor Datasheet PDFs** (`unpdf` + optional Gemini PDF fallback).
+- **Walk Audio & Closed-Loop Actions:** Browser voice dictation + audio file upload, one-click **Raise / Close Field RFI**, **Post Shipped Qty**, **Move Indoors**, and **Export Report (.md)**.
 
 ---
 
 ## Connect to Amber / MCP Clients
-
-Add SiteLens as a stdio MCP server in your client configuration:
 
 ```json
 {
@@ -160,8 +159,8 @@ npx tsx src/cli/index.ts locate --query CRAH-2A --days 14
 
 ## Sample Dataset & Privacy Compliance
 
-The included `sample-project/` (*Project Atlas — 2-MW Edge Data Center, Navi Mumbai*) is **100% synthetic** and generated deterministically via `src/scripts/generate-sample-project.ts` (zero built-in answers—all rules evaluate against the loaded files at runtime, verified on unseen project bundles in `tests/sitelens.test.ts`):
+The included `sample-project/` (*Project Atlas — 2-MW Edge Data Center, Navi Mumbai*) is **100% synthetic** and generated deterministically via `src/scripts/generate-sample-project.ts` (zero built-in answers—all rules evaluate against loaded files at runtime):
 
-- **Structured Project Files:** `meta.json`, `purchase_orders.json`, `submittals.json`, `drawings.json`, `schedule.json`, `yard_inventory.json`, `open_rfis.json` (or CSV equivalents `purchase_orders.csv` / `schedule.csv`).
+- **Structured Project Files:** `meta.json`, `purchase_orders.json`, `submittals.json`, `drawings.json`, `schedule.json`, `yard_inventory.json`, `open_rfis.json` (plus CSV/PDF ingestion for real sites).
 - **Field Capture PNGs (`sample-project/field-media/`):** Programmatically rendered metal nameplates and packing slips with scannable `qrcode` stickers, including `chiller_blurry_glare.png` degraded with multi-pass box blur and simulated flash glare so the Laplacian quality gate triggers on real pixel measurements.
-- **No PII / Person Tracking:** All actors use synthetic role/device identifiers (`SUPT-01`, `ENG-02`, `DRIVER-04`, `CAM-TECH-01`), and `src/core/privacy.ts` automatically redacts emails, phone numbers, and raw GPS coordinates.
+- **No PII / Person Tracking:** All actors use synthetic role/device identifiers (`SUPT-01`, `ENG-02`, `DRIVER-04`, `CAM-TECH-01`), and `src/core/privacy.ts` redacts emails, phone numbers, and raw GPS coordinates.

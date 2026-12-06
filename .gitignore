@@ -1,6 +1,7 @@
 node_modules/
 dist/
 sample-project/.sitelens/
+sample-project/submittals/
 sample-project/field-media/capture_*.png
 sample-project/field-media/capture_*.jpg
 projects/

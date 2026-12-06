@@ -858,6 +858,10 @@
               <span>Import Submittals CSV</span>
               <input type="file" id="csv-sub-upload" accept=".csv,text/csv" />
             </label>
+            <label class="upload-drop" style="padding:5px 10px;background:var(--indigo-soft);border-color:#c7d2fe;color:var(--indigo)">
+              <span>Import Datasheet PDF</span>
+              <input type="file" id="pdf-sub-upload" accept="application/pdf,.pdf" />
+            </label>
             <label class="upload-drop" style="padding:5px 10px">
               <span>Import Schedule CSV</span>
               <input type="file" id="csv-sched-upload" accept=".csv,text/csv" />
@@ -1809,6 +1813,31 @@
     document.getElementById('csv-po-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'purchase_orders');
     document.getElementById('csv-sub-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'submittals');
     document.getElementById('csv-sched-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'schedule');
+    document.getElementById('pdf-sub-upload').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const fb = document.getElementById('csv-feedback');
+      fb.style.color = 'var(--cobalt)';
+      fb.textContent = `Parsing vendor datasheet PDF (${file.name})...`;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const res = await fetch('/api/import-pdf-submittal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: file.name, pdfBase64: reader.result })
+        });
+        const out = await res.json();
+        if (!res.ok) {
+          fb.style.color = 'var(--hold)';
+          fb.textContent = out.error || 'PDF parse failed';
+          return;
+        }
+        fb.style.color = 'var(--go)';
+        fb.textContent = `Extracted ${out.submittal.submittalId} (${out.submittal.manufacturer} ${out.submittal.modelNumber}, Rev ${out.submittal.revision}, p.${out.submittal.page}/${out.extractedPageCount}) via ${out.mode}.`;
+        await loadProject();
+      };
+      reader.readAsDataURL(file);
+    };
 
     document.getElementById('run-placement').onclick = runPlacement;
     document.getElementById('run-delivery').onclick = runDelivery;

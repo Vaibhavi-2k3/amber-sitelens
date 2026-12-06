@@ -8,6 +8,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import jpeg from "jpeg-js";
 import { PNG } from "pngjs";
 import { purchaseOrdersFromCsv, scheduleFromCsv, submittalsFromCsv } from "../src/core/csv-parser.js";
+import { extractSubmittalFromPdfBuffer } from "../src/core/pdf-submittal.js";
 import { normalizeSyntheticActorId, sanitizeFieldText } from "../src/core/privacy.js";
 import {
   addZoneToProject,
@@ -438,5 +439,53 @@ describe("Amber SiteLens Track 02 Suite", () => {
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+
+  it("extracts structured equipment specs from raw vendor datasheet PDFs", async () => {
+    const buildMinimalPdf = (lines: string[]): Buffer => {
+      const content =
+        "BT\n/F1 12 Tf\n40 740 Td\n18 TL\n" +
+        lines.map((l) => `(${l.replace(/[()\\]/g, "\\$&")}) Tj T*`).join("\n") +
+        "\nET";
+      const objs = [
+        "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj",
+        "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj",
+        "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj",
+        `4 0 obj << /Length ${Buffer.byteLength(content)} >> stream\n${content}\nendstream endobj`,
+        "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj",
+      ];
+      let out = "%PDF-1.4\n";
+      const offsets = [0];
+      for (const o of objs) {
+        offsets.push(Buffer.byteLength(out));
+        out += o + "\n";
+      }
+      const xrefStart = Buffer.byteLength(out);
+      out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) {
+        out += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+      }
+      out += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+      return Buffer.from(out, "utf8");
+    };
+
+    const pdfBuf = buildMinimalPdf([
+      "SUBMITTAL SUB-E-88 SCHNEIDER ELECTRIC",
+      "MODEL: PM8000-480V REV: C",
+      "480V 800A 3-PHASE 60HZ NEMA 3R",
+      "FRONT CLEARANCE: 1219MM",
+    ]);
+
+    const res = await extractSubmittalFromPdfBuffer(pdfBuf, {
+      filename: "Schneider_PM8000_RevC.pdf",
+    });
+    assert.equal(res.submittal.submittalId, "SUB-E-88");
+    assert.equal(res.submittal.manufacturer, "SCHNEIDER");
+    assert.equal(res.submittal.modelNumber, "PM8000-480V");
+    assert.equal(res.submittal.revision, "C");
+    assert.equal(res.submittal.specs.voltage, "480V");
+    assert.equal(res.submittal.specs.amperage, "800A");
+    assert.equal(res.submittal.specs.frontClearanceMm, 1219);
+    assert.equal(res.extractedPageCount, 1);
   });
 });
