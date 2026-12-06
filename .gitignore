@@ -1,6 +1,9 @@
 node_modules/
 dist/
 sample-project/.sitelens/
+sample-project/field-media/capture_*.png
+sample-project/field-media/capture_*.jpg
+projects/
 .sitelens/
 .env
 *.log

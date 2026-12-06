@@ -147,23 +147,81 @@ async function runLocalOcrWithContrastRetry(
   originalBuffer: Buffer
 ): Promise<string> {
   const worker = await getOcrWorker();
-  // Always feed PNG to tesseract (normalized/downscaled if huge JPEG)
   const primaryBuf =
     qcImage.mimeType === "image/png" ? originalBuffer : encodePng(qcImage);
   const ocr1 = await worker.recognize(primaryBuf);
   const text1 = ocr1.data.text.trim();
 
-  // If sparse output on real low-contrast nameplate, retry with contrast-stretched grayscale
   const compactLen = text1.replace(/\s+/g, "").length;
-  if (compactLen < 18) {
-    const stretchedBuf = encodeContrastStretchedPng(qcImage);
+  if (compactLen < 20) {
+    // Try contrast-stretched pass, and inverted pass for etched dark metal plates
+    const stretchedBuf = encodeContrastStretchedPng(qcImage, false);
     const ocr2 = await worker.recognize(stretchedBuf);
     const text2 = ocr2.data.text.trim();
-    if (text2.replace(/\s+/g, "").length > compactLen) {
-      return [text1, text2].filter(Boolean).join("\n");
+    const len2 = text2.replace(/\s+/g, "").length;
+
+    let bestExtra = text2;
+    let bestLen = len2;
+    if (len2 < 20) {
+      const invertedBuf = encodeContrastStretchedPng(qcImage, true);
+      const ocr3 = await worker.recognize(invertedBuf);
+      const text3 = ocr3.data.text.trim();
+      if (text3.replace(/\s+/g, "").length > bestLen) {
+        bestExtra = text3;
+        bestLen = text3.replace(/\s+/g, "").length;
+      }
+    }
+    if (bestLen > compactLen) {
+      return [text1, bestExtra].filter(Boolean).join("\n");
     }
   }
   return text1;
+}
+
+export async function transcribeFieldAudio(opts: {
+  audioBase64: string;
+  mimeType?: string;
+}): Promise<{ transcript: string; model: string; costUsd: number }> {
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (!geminiKey) {
+    throw new Error(
+      "Audio file transcription requires GEMINI_API_KEY (or use browser Dictate Note / text transcript offline)."
+    );
+  }
+  const cleanBase64 = opts.audioBase64.replace(/^data:audio\/[\w+.-]+;base64,/i, "");
+  const mimeType = opts.mimeType || "audio/webm";
+  const model = process.env.SITELENS_GEMINI_MODEL ?? "gemini-2.5-flash";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [
+        {
+          parts: [
+            {
+              text:
+                "Transcribe this construction site walk audio into timestamped lines with anonymous synthetic role labels (e.g. [00:05] SUPT-01: ...). " +
+                "Never include real people's names, emails, or phone numbers.",
+            },
+            { inline_data: { mime_type: mimeType, data: cleanBase64 } },
+          ],
+        },
+      ],
+      generationConfig: { temperature: 0 },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Gemini Audio API error: ${response.status} ${response.statusText}`);
+  }
+  const json = (await response.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  const transcript =
+    json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("\n").trim() ?? "";
+  return { transcript, model, costUsd: 0.0006 };
 }
 
 /**

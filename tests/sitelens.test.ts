@@ -7,8 +7,14 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import jpeg from "jpeg-js";
 import { PNG } from "pngjs";
-import { purchaseOrdersFromCsv, scheduleFromCsv } from "../src/core/csv-parser.js";
+import { purchaseOrdersFromCsv, scheduleFromCsv, submittalsFromCsv } from "../src/core/csv-parser.js";
 import { normalizeSyntheticActorId, sanitizeFieldText } from "../src/core/privacy.js";
+import {
+  addZoneToProject,
+  createProject,
+  generateQrStickerPng,
+  listProjects,
+} from "../src/core/project-manager.js";
 import { ProjectStore } from "../src/core/project-store.js";
 import { shutdownOcrWorker } from "../src/perception/vision-adapter.js";
 import { captureFieldDecision } from "../src/workflows/capture-decision.js";
@@ -378,8 +384,59 @@ describe("Amber SiteLens Track 02 Suite", () => {
       const rpt = generateMarkdownReport(tmpDir, after as unknown as Record<string, unknown>);
       assert.ok(fs.existsSync(rpt.path));
       assert.ok(rpt.markdown.includes("Amber SiteLens Field Report"));
+
+      // Test resolving/closing RFI
+      const closeRes = commitSiteAction({
+        projectDir: tmpDir,
+        action: "resolve_rfi",
+        rfiId: rfiRes.createdId!,
+        resolutionStatus: "closed",
+        resolutionNote: "Confirmed on site",
+        approvedByRole: "SUPT-01",
+      });
+      assert.equal(closeRes.committed, true);
+      const reloaded = ProjectStore.loadFromDirectory(tmpDir);
+      assert.equal(
+        reloaded.bundle.openRfis.find((r) => r.rfiId === rfiRes.createdId)?.status,
+        "closed"
+      );
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("creates multi-project workspaces, imports submittals CSV, and generates scannable QR stickers", async () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "sitelens-ws-"));
+    try {
+      const proj = createProject(tmpRoot, {
+        name: "Hyderabad Edge DC",
+        projectId: "HYD-DC-02",
+        location: "Hyderabad",
+      });
+      assert.ok(fs.existsSync(path.join(proj.dir, "meta.json")));
+      const zone = addZoneToProject(proj.dir, {
+        zoneId: "DH-02",
+        floor: "Level 2",
+        roomName: "Data Hall 02",
+        zoneType: "data_hall",
+        expectedTags: ["UPS-2A"],
+      });
+      assert.equal(zone.zoneId, "DH-02");
+      assert.equal(listProjects(tmpRoot).length, 1);
+
+      const subCsv = [
+        "submittal_id,title,revision,status,manufacturer,model_number,voltage,amperage,capacity",
+        "SUB-UPS-02,500kVA UPS,B,approved,EATON,93PM-500,480V,600A,500KVA",
+      ].join("\n");
+      const subs = submittalsFromCsv(subCsv);
+      assert.equal(subs[0]?.submittalId, "SUB-UPS-02");
+      assert.equal(subs[0]?.specs.voltage, "480V");
+
+      const qrBuf = generateQrStickerPng("SITELENS:ZONE=DH-02");
+      assert.equal(qrBuf[0], 0x89);
+      assert.equal(qrBuf[1], 0x50);
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
   });
 });

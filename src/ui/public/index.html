@@ -595,6 +595,57 @@
       line-height: 1.5;
       overflow: auto;
     }
+
+    /* Clean Light Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(3px);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      overflow: auto;
+      padding: 18px 20px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; }
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .qr-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      background: var(--surface-soft);
+    }
+    .qr-card img { width: 120px; height: 120px; display: block; margin: 0 auto 6px; }
+    @media print {
+      .topbar, .rail, .stage, .modal-head button { display: none !important; }
+      .modal-backdrop.open { position: static; background: none; padding: 0; display: block; }
+      .modal-card { box-shadow: none; border: none; max-width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -607,7 +658,8 @@
         </svg>
       </div>
       <span>Amber SiteLens</span>
-      <span class="proj-tag" id="project-meta">Loading...</span>
+      <select id="project-select" style="width:auto;max-width:250px;padding:4px 9px;font-size:12px;border-radius:999px;background:var(--cobalt-soft);border-color:var(--cobalt-border);color:var(--cobalt);font-weight:600"></select>
+      <button type="button" id="btn-new-proj" class="action-pill" style="padding:4px 9px;font-size:11.5px">+ New Project</button>
     </div>
 
     <nav class="nav-modes" id="tool-tabs" aria-label="Inspection mode">
@@ -617,9 +669,12 @@
       <button class="nav-btn" data-tool="locate">Yard Locate</button>
     </nav>
 
-    <div class="mcp-status">
-      <span class="dot"></span>
-      <span>MCP Ready · Track 02</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button type="button" id="btn-settings" class="action-pill" style="padding:4px 10px;font-size:11.5px">AI Engine</button>
+      <div class="mcp-status">
+        <span class="dot"></span>
+        <span>MCP Ready</span>
+      </div>
     </div>
   </header>
 
@@ -710,9 +765,15 @@
           <select id="dc-zone"></select>
         </div>
         <div class="field">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-            <label for="dc-transcript" style="margin:0">Walk Audio Transcript (Synthetic Speakers)</label>
-            <button type="button" id="mic-btn" class="btn-ghost" style="padding:3px 9px;font-size:11px">Dictate Note</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px">
+            <label for="dc-transcript" style="margin:0">Walk Transcript</label>
+            <div style="display:flex;gap:5px">
+              <button type="button" id="mic-btn" class="btn-ghost" style="padding:3px 8px;font-size:11px">Dictate</button>
+              <label class="btn-ghost" style="padding:3px 8px;font-size:11px;cursor:pointer;margin:0">
+                <span>Audio File</span>
+                <input type="file" id="audio-upload" accept="audio/*" style="display:none" />
+              </label>
+            </div>
           </div>
           <textarea id="dc-transcript" style="min-height:175px"></textarea>
         </div>
@@ -739,7 +800,8 @@
         <div class="panel-head">
           <div class="panel-title">
             <span>Project Floorplan & Laydown Zones</span>
-            <span class="proj-tag" id="map-subtitle">Click any zone to target</span>
+            <button type="button" id="btn-add-zone" class="action-pill" style="padding:3px 8px;font-size:11px">+ Zone</button>
+            <button type="button" id="btn-qr-sheet" class="action-pill" style="padding:3px 8px;font-size:11px">Print QR Stickers</button>
           </div>
           <div class="legend">
             <span><i class="swatch" style="background:#0284c7"></i> Mechanical</span>
@@ -787,10 +849,14 @@
 
         <div id="pane-records" class="tab-pane">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-            <input type="text" id="rec-search" placeholder="Filter by tag, PO, vendor, zone, or RFI..." style="flex:1;min-width:200px" />
+            <input type="text" id="rec-search" placeholder="Filter by tag, PO, vendor, zone, or RFI..." style="flex:1;min-width:180px" />
             <label class="upload-drop" style="padding:5px 10px">
               <span>Import PO CSV</span>
               <input type="file" id="csv-po-upload" accept=".csv,text/csv" />
+            </label>
+            <label class="upload-drop" style="padding:5px 10px">
+              <span>Import Submittals CSV</span>
+              <input type="file" id="csv-sub-upload" accept=".csv,text/csv" />
             </label>
             <label class="upload-drop" style="padding:5px 10px">
               <span>Import Schedule CSV</span>
@@ -815,6 +881,82 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- New Project Modal -->
+  <div id="modal-project" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Create Real Site Project</h3>
+        <button type="button" class="action-pill" onclick="closeModal('modal-project')">Close</button>
+      </div>
+      <div class="field"><label>Project Name</label><input type="text" id="np-name" placeholder="e.g. Hyderabad 10MW Data Hall" /></div>
+      <div class="field"><label>Project ID / Code</label><input type="text" id="np-id" placeholder="e.g. HYD-DC-02" /></div>
+      <div class="field"><label>Location</label><input type="text" id="np-loc" placeholder="e.g. Hyderabad, India" /></div>
+      <button type="button" class="run-btn" id="np-submit">Create Project & Switch</button>
+    </div>
+  </div>
+
+  <!-- Add Zone Modal -->
+  <div id="modal-zone" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Add Drawing Zone / Bay</h3>
+        <button type="button" class="action-pill" onclick="closeModal('modal-zone')">Close</button>
+      </div>
+      <div class="field"><label>Zone ID</label><input type="text" id="nz-id" placeholder="e.g. DH-02" /></div>
+      <div class="field"><label>Room / Bay Name</label><input type="text" id="nz-name" placeholder="e.g. Data Hall 02" /></div>
+      <div class="field"><label>Floor / Level</label><input type="text" id="nz-floor" placeholder="e.g. Level 2" /></div>
+      <div class="field">
+        <label>Zone Discipline</label>
+        <select id="nz-type">
+          <option value="electrical_room">Electrical Room</option>
+          <option value="plant_room">Mechanical Plant Room</option>
+          <option value="data_hall">Data Hall</option>
+          <option value="laydown_yard">Laydown Yard / Bay</option>
+        </select>
+      </div>
+      <div class="field"><label>Expected Equipment Tags (comma-separated)</label><input type="text" id="nz-tags" placeholder="e.g. PDU-2A, CRAH-2B" /></div>
+      <button type="button" class="run-btn" id="nz-submit">Add Zone to Floorplan</button>
+    </div>
+  </div>
+
+  <!-- Printable QR Stickers Modal -->
+  <div id="modal-qr" class="modal-backdrop">
+    <div class="modal-card" style="max-width:680px">
+      <div class="modal-head">
+        <h3>Printable Site Zone QR Stickers</h3>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="action-pill success" onclick="window.print()">Print Sheet</button>
+          <button type="button" class="action-pill" onclick="closeModal('modal-qr')">Close</button>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--ink-2);margin-top:0">Tape these QR tags on room doors, electrical panels, or yard bays. SiteLens decodes them automatically from phone camera captures.</p>
+      <div class="qr-grid" id="qr-grid"></div>
+    </div>
+  </div>
+
+  <!-- AI Engine Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Vision & Audio Engine Settings</h3>
+        <button type="button" class="action-pill" onclick="closeModal('modal-settings')">Close</button>
+      </div>
+      <div class="field">
+        <label>Perception Mode</label>
+        <select id="st-provider">
+          <option value="auto">Auto (Use VLM if key configured, else Offline OCR)</option>
+          <option value="local">Offline Local Only (Tesseract + jsQR, $0.00)</option>
+          <option value="gemini">Gemini 2.5 Flash (Best for angled/real photos & audio)</option>
+          <option value="openai">OpenAI gpt-4.1-mini Vision</option>
+        </select>
+      </div>
+      <div class="field"><label>Gemini API Key (optional, session memory only)</label><input type="text" id="st-gemini" placeholder="Leave blank to keep existing / stay offline" /></div>
+      <div class="field"><label>OpenAI API Key (optional, session memory only)</label><input type="text" id="st-openai" placeholder="Leave blank to keep existing / stay offline" /></div>
+      <div id="st-status" style="font-size:11.5px;color:var(--ink-2);margin-bottom:10px"></div>
+      <button type="button" class="run-btn" id="st-save">Save Engine Settings</button>
+    </div>
   </div>
 
   <script>
@@ -847,8 +989,10 @@
     async function loadProject() {
       const res = await fetch('/api/project');
       projectData = await res.json();
-      const meta = projectData.bundle.meta;
-      document.getElementById('project-meta').textContent = `${meta.projectId} · ${meta.name}`;
+      const projSel = document.getElementById('project-select');
+      projSel.innerHTML = (projectData.projects || [])
+        .map(p => `<option value="${p.dir}" ${p.dir === projectData.projectDir ? 'selected' : ''}>${p.projectId} · ${p.name}</option>`)
+        .join('');
 
       const zones = [];
       for (const sheet of projectData.bundle.drawings) {
@@ -865,11 +1009,16 @@
       populate('dc-zone', zones.map(z => ({ value: z.zoneId, label: `${z.zoneId} — ${z.roomName}` })));
 
       const mediaOpts = projectData.mediaFiles.map(f => ({ value: f, label: f }));
-      populate('pl-media', mediaOpts);
-      populate('dl-slip', mediaOpts);
+      populate('pl-media', mediaOpts.length ? mediaOpts : [{ value: '', label: '(Upload or snap photo below)' }]);
+      populate('dl-slip', mediaOpts.length ? mediaOpts : [{ value: '', label: '(Upload slip or paste text below)' }]);
 
-      updatePreview('pl-media', 'pl-preview');
-      updatePreview('dl-slip', 'dl-preview');
+      if (mediaOpts.length) {
+        updatePreview('pl-media', 'pl-preview');
+        updatePreview('dl-slip', 'dl-preview');
+      } else {
+        document.getElementById('pl-preview').removeAttribute('src');
+        document.getElementById('dl-preview').removeAttribute('src');
+      }
       renderFloorplan();
       renderScenarios();
       renderRecordsSummary();
@@ -966,7 +1115,12 @@
     function renderScenarios() {
       const container = document.getElementById('scenario-buttons');
       container.innerHTML = '';
-      for (const sc of projectData.scenarios || []) {
+      const list = projectData.scenarios || [];
+      if (!list.length) {
+        container.innerHTML = '<div style="grid-column:1/-1;font-size:11.5px;color:var(--ink-3)">Custom project active — upload photos or import CSVs to verify.</div>';
+        return;
+      }
+      for (const sc of list) {
         const [title, sub, dotColor] = PRESET_META[sc.id] || [sc.title, sc.tool, '#2563eb'];
         const btn = document.createElement('button');
         btn.className = 'preset-btn';
@@ -1060,7 +1214,10 @@
           <td><code>${r.rfiId}</code></td>
           <td><code>${r.zoneId}</code></td>
           <td>${r.subject}</td>
-          <td><span class="src-badge">${r.status}</span></td>
+          <td>
+            <span class="src-badge">${r.status}</span>
+            ${r.status === 'open' ? `<button type="button" class="action-pill success" style="padding:2px 7px;font-size:10.5px;margin-left:5px" onclick="resolveRfi('${r.rfiId}')">Close RFI</button>` : ''}
+          </td>
         </tr>`);
 
       document.getElementById('records-view').innerHTML = `
@@ -1513,10 +1670,144 @@
         return;
       }
       fb.style.color = 'var(--go)';
-      fb.textContent = `Imported ${out.imported} ${kind === 'schedule' ? 'schedule task(s)' : 'PO(s)'} from ${file.name}.`;
+      fb.textContent = `Imported ${out.imported} ${kind === 'schedule' ? 'schedule task(s)' : kind === 'submittals' ? 'submittal(s)' : 'PO(s)'} from ${file.name}.`;
       await loadProject();
     }
+    async function resolveRfi(rfiId) {
+      await fetch('/api/commit-action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'resolve_rfi',
+          rfiId,
+          resolutionStatus: 'closed',
+          resolutionNote: 'Verified and closed by Site Superintendent',
+          approvedByRole: 'SUPT-01'
+        })
+      });
+      await loadProject();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.getElementById('project-select').onchange = async (e) => {
+      await fetch('/api/projects/select', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dir: e.target.value })
+      });
+      uploadedBase64 = null;
+      uploadedSlipBase64 = null;
+      await loadProject();
+    };
+
+    document.getElementById('btn-new-proj').onclick = () => openModal('modal-project');
+    document.getElementById('np-submit').onclick = async () => {
+      const name = document.getElementById('np-name').value.trim();
+      if (!name) return alert('Enter a project name.');
+      const res = await fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          projectId: document.getElementById('np-id').value.trim() || undefined,
+          location: document.getElementById('np-loc').value.trim() || undefined
+        })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        return alert(err.error || 'Could not create project');
+      }
+      closeModal('modal-project');
+      await loadProject();
+    };
+
+    document.getElementById('btn-add-zone').onclick = () => openModal('modal-zone');
+    document.getElementById('nz-submit').onclick = async () => {
+      const zoneId = document.getElementById('nz-id').value.trim();
+      if (!zoneId) return alert('Enter a Zone ID.');
+      const res = await fetch('/api/projects/zones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          zoneId,
+          roomName: document.getElementById('nz-name').value.trim() || zoneId,
+          floor: document.getElementById('nz-floor').value.trim() || 'Level 1',
+          zoneType: document.getElementById('nz-type').value,
+          expectedTags: document.getElementById('nz-tags').value
+        })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        return alert(err.error || 'Could not add zone');
+      }
+      closeModal('modal-zone');
+      await loadProject();
+    };
+
+    document.getElementById('btn-qr-sheet').onclick = () => {
+      const grid = document.getElementById('qr-grid');
+      const cards = [];
+      for (const s of projectData.bundle.drawings) {
+        for (const z of s.zones) {
+          cards.push(`
+            <div class="qr-card">
+              <img src="/api/qr-sticker?zone=${encodeURIComponent(z.zoneId)}" alt="${z.zoneId} QR" />
+              <div style="font-family:var(--mono);font-weight:700;font-size:12px">${z.zoneId}</div>
+              <div style="font-size:11px;color:var(--ink-2)">${z.roomName}</div>
+            </div>
+          `);
+        }
+      }
+      grid.innerHTML = cards.join('');
+      openModal('modal-qr');
+    };
+
+    document.getElementById('btn-settings').onclick = async () => {
+      const res = await fetch('/api/settings');
+      const st = await res.json();
+      document.getElementById('st-provider').value = st.visionProvider || 'auto';
+      document.getElementById('st-status').textContent =
+        `Gemini Key: ${st.geminiConfigured ? 'Configured' : 'Not set'} · OpenAI Key: ${st.openaiConfigured ? 'Configured' : 'Not set'}`;
+      openModal('modal-settings');
+    };
+
+    document.getElementById('st-save').onclick = async () => {
+      const res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          visionProvider: document.getElementById('st-provider').value,
+          geminiApiKey: document.getElementById('st-gemini').value || undefined,
+          openaiApiKey: document.getElementById('st-openai').value || undefined
+        })
+      });
+      const out = await res.json();
+      document.getElementById('st-status').textContent =
+        `Saved! Mode=${out.visionProvider} · Gemini=${out.geminiConfigured ? 'Ready' : 'Off'} · OpenAI=${out.openaiConfigured ? 'Ready' : 'Off'}`;
+    };
+
+    document.getElementById('audio-upload').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const res = await fetch('/api/transcribe-audio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ audioBase64: reader.result, mimeType: file.type || 'audio/webm' })
+        });
+        const out = await res.json();
+        if (!res.ok) return alert(out.error || 'Audio transcription failed');
+        const box = document.getElementById('dc-transcript');
+        box.value = (box.value ? box.value + '\n' : '') + out.transcript;
+      };
+      reader.readAsDataURL(file);
+    };
+
     document.getElementById('csv-po-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'purchase_orders');
+    document.getElementById('csv-sub-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'submittals');
     document.getElementById('csv-sched-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'schedule');
 
     document.getElementById('run-placement').onclick = runPlacement;

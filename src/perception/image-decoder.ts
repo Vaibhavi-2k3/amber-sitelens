@@ -71,10 +71,10 @@ export function encodePng(img: DecodedImage): Buffer {
 }
 
 /**
- * Produces a contrast-stretched grayscale PNG for secondary OCR passes
- * on low-contrast metal nameplates or dimly lit labels.
+ * Produces a contrast-stretched grayscale PNG (and optional inverted pass for
+ * etched dark metal nameplates with light lettering) for secondary OCR passes.
  */
-export function encodeContrastStretchedPng(img: DecodedImage): Buffer {
+export function encodeContrastStretchedPng(img: DecodedImage, invert = false): Buffer {
   const { width, height, data } = img;
   const total = width * height;
   const luma = new Uint8Array(total);
@@ -111,11 +111,12 @@ export function encodeContrastStretchedPng(img: DecodedImage): Buffer {
 
   const png = new PNG({ width, height });
   for (let i = 0; i < total; i++) {
-    const stretched = Math.max(0, Math.min(255, Math.round(((luma[i] - minY) / span) * 255)));
+    let val = Math.max(0, Math.min(255, Math.round(((luma[i] - minY) / span) * 255)));
+    if (invert) val = 255 - val;
     const o = i * 4;
-    png.data[o] = stretched;
-    png.data[o + 1] = stretched;
-    png.data[o + 2] = stretched;
+    png.data[o] = val;
+    png.data[o + 1] = val;
+    png.data[o + 2] = val;
     png.data[o + 3] = 255;
   }
   return PNG.sync.write(png);

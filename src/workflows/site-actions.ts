@@ -43,6 +43,14 @@ export type CommitActionInput =
       relatedTags: string[];
       details: string;
       approvedByRole?: string;
+    }
+  | {
+      projectDir: string;
+      action: "resolve_rfi";
+      rfiId: string;
+      resolutionStatus: "answered" | "closed";
+      resolutionNote?: string;
+      approvedByRole?: string;
     };
 
 export interface CommitActionResult {
@@ -215,6 +223,56 @@ export function commitSiteAction(input: CommitActionInput): CommitActionResult {
       approvedByRole,
       summary,
       citations,
+      telemetry,
+    };
+  }
+
+  if (input.action === "resolve_rfi") {
+    const rfiPath = path.join(input.projectDir, "open_rfis.json");
+    const rfis: OpenRfi[] = fs.existsSync(rfiPath)
+      ? (JSON.parse(fs.readFileSync(rfiPath, "utf8")) as OpenRfi[])
+      : [];
+    const target = rfis.find(
+      (r) => r.rfiId.toUpperCase() === input.rfiId.trim().toUpperCase()
+    );
+    if (!target) {
+      throw new Error(`RFI ${input.rfiId} not found.`);
+    }
+    target.status = input.resolutionStatus;
+    fs.writeFileSync(rfiPath, JSON.stringify(rfis, null, 2), "utf8");
+
+    const cite: Citation = {
+      sourceType: "drawing",
+      document: "open_rfis.json",
+      locator: target.rfiId,
+      snippet: `${target.subject} -> ${target.status}`,
+    };
+    const cleanNote = input.resolutionNote
+      ? sanitizeFieldText(input.resolutionNote).sanitizedText
+      : "";
+    const summary = `Marked ${target.rfiId} as "${target.status}"${cleanNote ? `: ${cleanNote}` : "."}`;
+    telemetry.latencyMs = Date.now() - started;
+
+    appendAuditEntry(input.projectDir, {
+      tool: "commit_site_action",
+      projectId: store.bundle.meta.projectId,
+      deviceId: approvedByRole,
+      status: "committed",
+      confidence: 1,
+      requiresHumanReview: false,
+      summary,
+      citations: [cite],
+      telemetry,
+    });
+
+    return {
+      tool: "commit_site_action",
+      action: input.action,
+      committed: true,
+      approvedByRole,
+      summary,
+      createdId: target.rfiId,
+      citations: [cite],
       telemetry,
     };
   }

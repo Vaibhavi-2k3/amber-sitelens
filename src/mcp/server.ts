@@ -116,7 +116,7 @@ export function createSiteLensMcpServer(): McpServer {
     "Human-approved state commit: relocate yard material to clear exposure risks, post accepted delivery lines to PO/inventory, or raise a tracked Field RFI with a Markdown report.",
     {
       projectDir: z.string().optional(),
-      action: z.enum(["relocate_yard_material", "receive_delivery_lines", "create_field_rfi"]),
+      action: z.enum(["relocate_yard_material", "receive_delivery_lines", "create_field_rfi", "resolve_rfi"]),
       approvedByRole: z.string().optional().describe("Synthetic approver role ID, e.g. SUPT-01"),
       itemTag: z.string().optional(),
       newZoneId: z.string().optional(),
@@ -138,6 +138,9 @@ export function createSiteLensMcpServer(): McpServer {
       zoneId: z.string().optional(),
       relatedTags: z.array(z.string()).optional(),
       details: z.string().optional(),
+      rfiId: z.string().optional(),
+      resolutionStatus: z.enum(["answered", "closed"]).optional(),
+      resolutionNote: z.string().optional(),
     },
     async (args) => {
       const dir = resolveDefaultProjectDir(args.projectDir);
@@ -159,6 +162,15 @@ export function createSiteLensMcpServer(): McpServer {
           action: "receive_delivery_lines",
           poId: args.poId ?? "",
           lines: args.lines ?? [],
+          approvedByRole: args.approvedByRole,
+        });
+      } else if (args.action === "resolve_rfi") {
+        result = commitSiteAction({
+          projectDir: dir,
+          action: "resolve_rfi",
+          rfiId: args.rfiId ?? "",
+          resolutionStatus: args.resolutionStatus ?? "closed",
+          resolutionNote: args.resolutionNote,
           approvedByRole: args.approvedByRole,
         });
       } else {

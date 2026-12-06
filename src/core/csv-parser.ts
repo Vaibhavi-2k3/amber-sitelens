@@ -1,4 +1,4 @@
-import type { PurchaseOrder, PurchaseOrderLine, ScheduleTask } from "./types.js";
+import type { PurchaseOrder, PurchaseOrderLine, ScheduleTask, Submittal } from "./types.js";
 
 export function parseCsvRows(csvText: string): Array<Record<string, string>> {
   const rows: string[][] = [];
@@ -126,4 +126,44 @@ export function scheduleFromCsv(csvText: string): ScheduleTask[] {
     });
   }
   return tasks;
+}
+
+export function submittalsFromCsv(csvText: string): Submittal[] {
+  const records = parseCsvRows(csvText);
+  const submittals: Submittal[] = [];
+  for (const r of records) {
+    const submittalId = (r.submittal_id || r.id || "").trim();
+    const modelNumber = (r.model_number || r.model || r.part_number || "").trim();
+    if (!submittalId || !modelNumber) continue;
+
+    const rawStatus = (r.status || "approved").toLowerCase().replace(/\s+/g, "_");
+    const status: Submittal["status"] =
+      rawStatus === "approved_as_noted" ||
+      rawStatus === "superseded" ||
+      rawStatus === "rejected"
+        ? rawStatus
+        : "approved";
+
+    submittals.push({
+      submittalId,
+      title: r.title || modelNumber,
+      revision: (r.revision || r.rev || "A").toUpperCase(),
+      status,
+      manufacturer: (r.manufacturer || r.mfr || "").toUpperCase(),
+      modelNumber,
+      catalogCode: r.catalog_code || modelNumber,
+      specs: {
+        voltage: r.voltage || undefined,
+        amperage: r.amperage || undefined,
+        capacity: r.capacity || undefined,
+        phase: r.phase || undefined,
+        frequency: r.frequency || undefined,
+        enclosureRating: r.enclosure_rating || undefined,
+        frontClearanceMm: r.front_clearance_mm ? Number(r.front_clearance_mm) : undefined,
+      },
+      documentRef: r.document_ref || `${submittalId}.pdf`,
+      page: Number(r.page || 1),
+    });
+  }
+  return submittals;
 }

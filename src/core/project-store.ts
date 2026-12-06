@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { purchaseOrdersFromCsv, scheduleFromCsv } from "./csv-parser.js";
+import { purchaseOrdersFromCsv, scheduleFromCsv, submittalsFromCsv } from "./csv-parser.js";
 import type {
   DrawingSheet,
   DrawingZone,
@@ -102,7 +102,13 @@ export class ProjectStore {
         : (() => {
             throw new Error(`Missing purchase_orders.json or purchase_orders.csv in ${resolved}`);
           })();
-    const submittals = readJson<Submittal[]>("submittals.json");
+    const submittals = fs.existsSync(path.join(resolved, "submittals.json"))
+      ? readJson<Submittal[]>("submittals.json")
+      : fs.existsSync(path.join(resolved, "submittals.csv"))
+        ? submittalsFromCsv(fs.readFileSync(path.join(resolved, "submittals.csv"), "utf8"))
+        : (() => {
+            throw new Error(`Missing submittals.json or submittals.csv in ${resolved}`);
+          })();
     const drawings = readJson<DrawingSheet[]>("drawings.json");
     const schedule = fs.existsSync(path.join(resolved, "schedule.json"))
       ? readJson<ScheduleTask[]>("schedule.json")

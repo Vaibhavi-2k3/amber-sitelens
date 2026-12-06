@@ -3,8 +3,17 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readAuditEntries } from "../core/audit-log.js";
-import { purchaseOrdersFromCsv, scheduleFromCsv } from "../core/csv-parser.js";
+import { purchaseOrdersFromCsv, scheduleFromCsv, submittalsFromCsv } from "../core/csv-parser.js";
+import {
+  addSubmittalToProject,
+  addZoneToProject,
+  createProject,
+  generateQrStickerPng,
+  listProjects,
+} from "../core/project-manager.js";
 import { ProjectStore, resolveDefaultProjectDir } from "../core/project-store.js";
+import type { DrawingZone, Submittal } from "../core/types.js";
+import { transcribeFieldAudio } from "../perception/vision-adapter.js";
 import { captureFieldDecision } from "../workflows/capture-decision.js";
 import { locateSiteMaterial } from "../workflows/locate-material.js";
 import { commitSiteAction, generateMarkdownReport } from "../workflows/site-actions.js";
@@ -31,7 +40,25 @@ async function readBody(req: http.IncomingMessage): Promise<Record<string, unkno
   return raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
 }
 
-export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), port = PORT): http.Server {
+function persistCapturedPhoto(projectDir: string, dataUrl: string, prefix: string): string {
+  const isJpeg = /^data:image\/jpe?g;base64,/i.test(dataUrl);
+  const ext = isJpeg ? "jpg" : "png";
+  const clean = dataUrl.replace(/^data:image\/[\w+.-]+;base64,/i, "");
+  const mediaDir = path.join(projectDir, "field-media");
+  fs.mkdirSync(mediaDir, { recursive: true });
+  const filename = `${prefix}_${Date.now()}.${ext}`;
+  const outPath = path.join(mediaDir, filename);
+  fs.writeFileSync(outPath, Buffer.from(clean, "base64"));
+  return outPath;
+}
+
+export function startWorkbenchServer(
+  initialProjectDir = resolveDefaultProjectDir(),
+  port = PORT
+): http.Server {
+  const workspaceRoot = path.resolve(initialProjectDir, "..");
+  let activeProjectDir = path.resolve(initialProjectDir);
+
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
@@ -44,19 +71,152 @@ export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), po
         return;
       }
 
+      if (req.method === "GET" && pathname === "/api/projects") {
+        const projects = listProjects(workspaceRoot);
+        sendJson(res, 200, { activeProjectDir, projects });
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/projects") {
+        const body = await readBody(req);
+        const created = createProject(workspaceRoot, {
+          name: String(body.name ?? "New Site Project"),
+          projectId: typeof body.projectId === "string" ? body.projectId : undefined,
+          location: typeof body.location === "string" ? body.location : undefined,
+          buildingType: typeof body.buildingType === "string" ? body.buildingType : undefined,
+          zones: Array.isArray(body.zones)
+            ? (body.zones as Array<{
+                zoneId: string;
+                floor: string;
+                roomName: string;
+                zoneType: DrawingZone["zoneType"];
+              }>)
+            : undefined,
+        });
+        activeProjectDir = created.dir;
+        sendJson(res, 200, { created, activeProjectDir });
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/projects/select") {
+        const body = await readBody(req);
+        const projects = listProjects(workspaceRoot);
+        const match = projects.find(
+          (p) => p.slug === body.slug || p.dir === body.dir || p.projectId === body.projectId
+        );
+        if (!match) {
+          sendJson(res, 404, { error: "Project not found" });
+          return;
+        }
+        activeProjectDir = match.dir;
+        sendJson(res, 200, { activeProjectDir, project: match });
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/projects/zones") {
+        const body = await readBody(req);
+        const zone = addZoneToProject(activeProjectDir, {
+          zoneId: String(body.zoneId ?? ""),
+          floor: String(body.floor ?? "Level 1"),
+          roomName: String(body.roomName ?? body.zoneId ?? "Room"),
+          zoneType: (body.zoneType as DrawingZone["zoneType"]) || "electrical_room",
+          expectedTags: typeof body.expectedTags === "string"
+            ? body.expectedTags.split(",").map((s) => s.trim()).filter(Boolean)
+            : Array.isArray(body.expectedTags)
+              ? (body.expectedTags as string[])
+              : [],
+        });
+        sendJson(res, 200, zone);
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/projects/submittals") {
+        const body = await readBody(req);
+        const sub: Submittal = {
+          submittalId: String(body.submittalId ?? "").trim().toUpperCase(),
+          title: String(body.title ?? body.modelNumber ?? "Submittal"),
+          revision: String(body.revision ?? "A").toUpperCase(),
+          status: (body.status as Submittal["status"]) || "approved",
+          manufacturer: String(body.manufacturer ?? "").toUpperCase(),
+          modelNumber: String(body.modelNumber ?? ""),
+          catalogCode: String(body.catalogCode ?? body.modelNumber ?? ""),
+          specs: {
+            voltage: body.voltage ? String(body.voltage) : undefined,
+            amperage: body.amperage ? String(body.amperage) : undefined,
+            capacity: body.capacity ? String(body.capacity) : undefined,
+            phase: body.phase ? String(body.phase) : undefined,
+            frequency: body.frequency ? String(body.frequency) : undefined,
+            frontClearanceMm: body.frontClearanceMm ? Number(body.frontClearanceMm) : undefined,
+          },
+          documentRef: String(body.documentRef ?? `${body.submittalId}.pdf`),
+          page: Number(body.page ?? 1),
+        };
+        sendJson(res, 200, addSubmittalToProject(activeProjectDir, sub));
+        return;
+      }
+
+      if (req.method === "GET" && pathname === "/api/qr-sticker") {
+        const zone = url.searchParams.get("zone") || "";
+        const tag = url.searchParams.get("tag") || "";
+        const parts = [];
+        if (zone) parts.push(`ZONE=${zone.toUpperCase()}`);
+        if (tag) parts.push(`TAG=${tag.toUpperCase()}`);
+        const payload = `SITELENS:${parts.join(";") || "ZONE=L1-ELEC"}`;
+        const pngBuf = generateQrStickerPng(payload);
+        res.writeHead(200, {
+          "Content-Type": "image/png",
+          "Content-Disposition": `inline; filename="qr_${(zone || tag || "site").toLowerCase()}.png"`,
+        });
+        res.end(pngBuf);
+        return;
+      }
+
+      if (req.method === "GET" && pathname === "/api/settings") {
+        sendJson(res, 200, {
+          visionProvider: process.env.SITELENS_VISION_PROVIDER || "auto",
+          geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+          openaiConfigured: Boolean(process.env.OPENAI_API_KEY),
+          geminiModel: process.env.SITELENS_GEMINI_MODEL || "gemini-2.5-flash",
+          openaiModel: process.env.SITELENS_OPENAI_MODEL || "gpt-4.1-mini",
+        });
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/settings") {
+        const body = await readBody(req);
+        if (typeof body.visionProvider === "string") {
+          process.env.SITELENS_VISION_PROVIDER = body.visionProvider;
+        }
+        if (typeof body.geminiApiKey === "string" && body.geminiApiKey.trim()) {
+          process.env.GEMINI_API_KEY = body.geminiApiKey.trim();
+        }
+        if (typeof body.openaiApiKey === "string" && body.openaiApiKey.trim()) {
+          process.env.OPENAI_API_KEY = body.openaiApiKey.trim();
+        }
+        sendJson(res, 200, {
+          ok: true,
+          visionProvider: process.env.SITELENS_VISION_PROVIDER || "auto",
+          geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+          openaiConfigured: Boolean(process.env.OPENAI_API_KEY),
+        });
+        return;
+      }
+
       if (req.method === "GET" && pathname === "/api/project") {
-        const store = ProjectStore.loadFromDirectory(projectDir);
-        const mediaDir = path.join(projectDir, "field-media");
+        const store = ProjectStore.loadFromDirectory(activeProjectDir);
+        const mediaDir = path.join(activeProjectDir, "field-media");
         const mediaFiles = fs.existsSync(mediaDir)
-          ? fs.readdirSync(mediaDir).filter((f) => f.endsWith(".png"))
+          ? fs.readdirSync(mediaDir).filter((f) => /\.(png|jpe?g)$/i.test(f))
           : [];
-        const scenariosPath = path.join(projectDir, "demo_scenarios.json");
+        const scenariosPath = path.join(activeProjectDir, "demo_scenarios.json");
         const scenarios = fs.existsSync(scenariosPath)
           ? JSON.parse(fs.readFileSync(scenariosPath, "utf8"))
           : [];
-        const audits = readAuditEntries(projectDir, 25);
+        const audits = readAuditEntries(activeProjectDir, 30);
+        const projects = listProjects(workspaceRoot);
         sendJson(res, 200, {
-          projectDir,
+          projectDir: activeProjectDir,
+          projects,
           bundle: store.bundle,
           mediaFiles,
           scenarios,
@@ -67,24 +227,30 @@ export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), po
 
       if (req.method === "GET" && pathname.startsWith("/api/media/")) {
         const fileName = path.basename(pathname.replace("/api/media/", ""));
-        const filePath = path.join(projectDir, "field-media", fileName);
+        const filePath = path.join(activeProjectDir, "field-media", fileName);
         if (!fs.existsSync(filePath)) {
           sendJson(res, 404, { error: "Media file not found" });
           return;
         }
-        res.writeHead(200, { "Content-Type": "image/png" });
+        const mime = /\.jpe?g$/i.test(fileName) ? "image/jpeg" : "image/png";
+        res.writeHead(200, { "Content-Type": mime });
         fs.createReadStream(filePath).pipe(res);
         return;
       }
 
       if (req.method === "POST" && pathname === "/api/verify-placement") {
         const body = await readBody(req);
-        const mediaFile = typeof body.mediaFile === "string" ? path.join(projectDir, "field-media", path.basename(body.mediaFile)) : undefined;
+        let imagePath =
+          typeof body.mediaFile === "string"
+            ? path.join(activeProjectDir, "field-media", path.basename(body.mediaFile))
+            : undefined;
+        if (typeof body.imageBase64 === "string" && body.imageBase64.length > 0) {
+          imagePath = persistCapturedPhoto(activeProjectDir, body.imageBase64, "capture_placement");
+        }
         const result = await verifySitePlacement({
-          projectDir,
+          projectDir: activeProjectDir,
           declaredZoneId: typeof body.declaredZoneId === "string" ? body.declaredZoneId : undefined,
-          imagePath: mediaFile,
-          imageBase64: typeof body.imageBase64 === "string" ? body.imageBase64 : undefined,
+          imagePath,
           observedTextHint: typeof body.observedTextHint === "string" ? body.observedTextHint : undefined,
           deviceId: typeof body.deviceId === "string" ? body.deviceId : "CAM-WEB-01",
         });
@@ -94,13 +260,21 @@ export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), po
 
       if (req.method === "POST" && pathname === "/api/verify-delivery") {
         const body = await readBody(req);
-        const slipFile = typeof body.slipFile === "string" ? path.join(projectDir, "field-media", path.basename(body.slipFile)) : undefined;
-        const cargoFile = typeof body.cargoFile === "string" ? path.join(projectDir, "field-media", path.basename(body.cargoFile)) : undefined;
+        let slipFile =
+          typeof body.slipFile === "string"
+            ? path.join(activeProjectDir, "field-media", path.basename(body.slipFile))
+            : undefined;
+        if (typeof body.packingSlipImageBase64 === "string" && body.packingSlipImageBase64.length > 0) {
+          slipFile = persistCapturedPhoto(activeProjectDir, body.packingSlipImageBase64, "capture_slip");
+        }
+        const cargoFile =
+          typeof body.cargoFile === "string"
+            ? path.join(activeProjectDir, "field-media", path.basename(body.cargoFile))
+            : undefined;
         const result = await verifyDeliveryReceipt({
-          projectDir,
+          projectDir: activeProjectDir,
           poId: typeof body.poId === "string" ? body.poId : undefined,
           packingSlipImagePath: slipFile,
-          packingSlipImageBase64: typeof body.packingSlipImageBase64 === "string" ? body.packingSlipImageBase64 : undefined,
           packingSlipText: typeof body.packingSlipText === "string" ? body.packingSlipText : undefined,
           cargoImagePath: cargoFile,
           cargoImageBase64: typeof body.cargoImageBase64 === "string" ? body.cargoImageBase64 : undefined,
@@ -113,11 +287,24 @@ export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), po
         return;
       }
 
+      if (req.method === "POST" && pathname === "/api/transcribe-audio") {
+        const body = await readBody(req);
+        const out = await transcribeFieldAudio({
+          audioBase64: String(body.audioBase64 ?? ""),
+          mimeType: typeof body.mimeType === "string" ? body.mimeType : "audio/webm",
+        });
+        sendJson(res, 200, out);
+        return;
+      }
+
       if (req.method === "POST" && pathname === "/api/capture-decision") {
         const body = await readBody(req);
-        const photoFile = typeof body.photoFile === "string" ? path.join(projectDir, "field-media", path.basename(body.photoFile)) : undefined;
+        const photoFile =
+          typeof body.photoFile === "string"
+            ? path.join(activeProjectDir, "field-media", path.basename(body.photoFile))
+            : undefined;
         const result = await captureFieldDecision({
-          projectDir,
+          projectDir: activeProjectDir,
           transcript: typeof body.transcript === "string" ? body.transcript : "",
           zoneId: typeof body.zoneId === "string" ? body.zoneId : undefined,
           recordingRef: typeof body.recordingRef === "string" ? body.recordingRef : "synthetic_walk.wav",
@@ -132,7 +319,7 @@ export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), po
       if (req.method === "POST" && pathname === "/api/locate-material") {
         const body = await readBody(req);
         const result = locateSiteMaterial({
-          projectDir,
+          projectDir: activeProjectDir,
           query: typeof body.query === "string" ? body.query : undefined,
           lookaheadDays: typeof body.lookaheadDays === "number" ? body.lookaheadDays : 14,
           deviceId: typeof body.deviceId === "string" ? body.deviceId : "HANDHELD-YARD-01",
@@ -143,19 +330,25 @@ export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), po
 
       if (req.method === "POST" && pathname === "/api/commit-action") {
         const body = await readBody(req);
-        const action = body.action as "relocate_yard_material" | "receive_delivery_lines" | "create_field_rfi";
+        const action = body.action as
+          | "relocate_yard_material"
+          | "receive_delivery_lines"
+          | "create_field_rfi"
+          | "resolve_rfi";
         if (action === "relocate_yard_material") {
           sendJson(
             res,
             200,
             commitSiteAction({
-              projectDir,
+              projectDir: activeProjectDir,
               action,
               itemTag: String(body.itemTag ?? ""),
               newZoneId: String(body.newZoneId ?? "YARD-INDOOR-A1"),
               newBayCode: String(body.newBayCode ?? "BAY-A1-01"),
-              isWeatherProtected: typeof body.isWeatherProtected === "boolean" ? body.isWeatherProtected : undefined,
-              approvedByRole: typeof body.approvedByRole === "string" ? body.approvedByRole : "YARD-LEAD-01",
+              isWeatherProtected:
+                typeof body.isWeatherProtected === "boolean" ? body.isWeatherProtected : undefined,
+              approvedByRole:
+                typeof body.approvedByRole === "string" ? body.approvedByRole : "YARD-LEAD-01",
             })
           );
           return;
@@ -165,11 +358,35 @@ export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), po
             res,
             200,
             commitSiteAction({
-              projectDir,
+              projectDir: activeProjectDir,
               action,
               poId: String(body.poId ?? ""),
-              lines: Array.isArray(body.lines) ? (body.lines as Array<{ itemTag: string; quantityAccepted: number; zoneId: string; bayCode: string }>) : [],
-              approvedByRole: typeof body.approvedByRole === "string" ? body.approvedByRole : "GATE-LEAD-01",
+              lines: Array.isArray(body.lines)
+                ? (body.lines as Array<{
+                    itemTag: string;
+                    quantityAccepted: number;
+                    zoneId: string;
+                    bayCode: string;
+                  }>)
+                : [],
+              approvedByRole:
+                typeof body.approvedByRole === "string" ? body.approvedByRole : "GATE-LEAD-01",
+            })
+          );
+          return;
+        }
+        if (action === "resolve_rfi") {
+          sendJson(
+            res,
+            200,
+            commitSiteAction({
+              projectDir: activeProjectDir,
+              action,
+              rfiId: String(body.rfiId ?? ""),
+              resolutionStatus: body.resolutionStatus === "answered" ? "answered" : "closed",
+              resolutionNote: typeof body.resolutionNote === "string" ? body.resolutionNote : undefined,
+              approvedByRole:
+                typeof body.approvedByRole === "string" ? body.approvedByRole : "ENG-01",
             })
           );
           return;
@@ -178,7 +395,7 @@ export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), po
           res,
           200,
           commitSiteAction({
-            projectDir,
+            projectDir: activeProjectDir,
             action: "create_field_rfi",
             subject: String(body.subject ?? "Field Discrepancy RFI"),
             zoneId: String(body.zoneId ?? "L3-ELEC"),
@@ -192,14 +409,19 @@ export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), po
 
       if (req.method === "POST" && pathname === "/api/export-report") {
         const body = await readBody(req);
-        const report = generateMarkdownReport(projectDir, body);
+        const report = generateMarkdownReport(activeProjectDir, body);
         sendJson(res, 200, report);
         return;
       }
 
       if (req.method === "POST" && pathname === "/api/import-csv") {
         const body = await readBody(req);
-        const kind = body.kind === "schedule" ? "schedule" : "purchase_orders";
+        const kind =
+          body.kind === "schedule"
+            ? "schedule"
+            : body.kind === "submittals"
+              ? "submittals"
+              : "purchase_orders";
         const csvText = typeof body.csvText === "string" ? body.csvText : "";
         if (!csvText.trim()) {
           sendJson(res, 400, { error: "CSV text is empty." });
@@ -208,26 +430,61 @@ export function startWorkbenchServer(projectDir = resolveDefaultProjectDir(), po
         if (kind === "purchase_orders") {
           const parsed = purchaseOrdersFromCsv(csvText);
           if (parsed.length === 0) {
-            sendJson(res, 400, { error: "No valid PO lines found in CSV. Expected columns: po_id, item_tag, manufacturer, part_number, target_zone_id, submittal_id, quantity_ordered." });
+            sendJson(res, 400, {
+              error:
+                "No valid PO lines found. Expected headers: po_id, item_tag, manufacturer, part_number, target_zone_id, submittal_id, quantity_ordered.",
+            });
             return;
           }
-          const poPath = path.join(projectDir, "purchase_orders.json");
+          const poPath = path.join(activeProjectDir, "purchase_orders.json");
           const existing = JSON.parse(fs.readFileSync(poPath, "utf8")) as Array<{ poId: string }>;
-          const merged = [...existing.filter((e) => !parsed.some((p) => p.poId === e.poId)), ...parsed];
+          const merged = [
+            ...existing.filter((e) => !parsed.some((p) => p.poId === e.poId)),
+            ...parsed,
+          ];
           fs.writeFileSync(poPath, JSON.stringify(merged, null, 2), "utf8");
-          sendJson(res, 200, { imported: parsed.length, kind, totalPos: merged.length });
+          sendJson(res, 200, { imported: parsed.length, kind, total: merged.length });
+          return;
+        }
+        if (kind === "submittals") {
+          const parsed = submittalsFromCsv(csvText);
+          if (parsed.length === 0) {
+            sendJson(res, 400, {
+              error:
+                "No valid submittals found. Expected headers: submittal_id, model_number, revision, status, manufacturer, voltage, amperage, capacity.",
+            });
+            return;
+          }
+          const subPath = path.join(activeProjectDir, "submittals.json");
+          const existing = JSON.parse(fs.readFileSync(subPath, "utf8")) as Array<{
+            submittalId: string;
+          }>;
+          const merged = [
+            ...existing.filter((e) => !parsed.some((p) => p.submittalId === e.submittalId)),
+            ...parsed,
+          ];
+          fs.writeFileSync(subPath, JSON.stringify(merged, null, 2), "utf8");
+          sendJson(res, 200, { imported: parsed.length, kind, total: merged.length });
           return;
         }
         const parsed = scheduleFromCsv(csvText);
         if (parsed.length === 0) {
-          sendJson(res, 400, { error: "No valid schedule tasks found in CSV. Expected columns: task_id, name, zone_id, item_tag, planned_start, status." });
+          sendJson(res, 400, {
+            error:
+              "No valid schedule tasks found. Expected headers: task_id, name, zone_id, item_tag, planned_start, status.",
+          });
           return;
         }
-        const schedPath = path.join(projectDir, "schedule.json");
-        const existing = JSON.parse(fs.readFileSync(schedPath, "utf8")) as Array<{ taskId: string }>;
-        const merged = [...existing.filter((e) => !parsed.some((p) => p.taskId === e.taskId)), ...parsed];
+        const schedPath = path.join(activeProjectDir, "schedule.json");
+        const existing = JSON.parse(fs.readFileSync(schedPath, "utf8")) as Array<{
+          taskId: string;
+        }>;
+        const merged = [
+          ...existing.filter((e) => !parsed.some((p) => p.taskId === e.taskId)),
+          ...parsed,
+        ];
         fs.writeFileSync(schedPath, JSON.stringify(merged, null, 2), "utf8");
-        sendJson(res, 200, { imported: parsed.length, kind, totalTasks: merged.length });
+        sendJson(res, 200, { imported: parsed.length, kind, total: merged.length });
         return;
       }
 
