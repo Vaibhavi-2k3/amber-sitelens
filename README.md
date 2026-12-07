@@ -41,7 +41,7 @@ Site Evidence (Phone JPG/PNG, Live Camera, QR Sticker, Packing Slip, Walk Audio/
         ▼
 ┌───────────────────────────────────────────────────────────────────────────┐
 │ 2. Cross-System Resolver, Ingestion & Rule Engine (src/core/ + workflows/)│
-│  • project-manager.ts : Multi-project workspaces, zones, QR sticker PNGs  │
+│  • project-manager.ts : Multi-project workspaces, floorplan upload, QR PNGs │
 │  • project-store.ts   : Loads JSON or Procore/Excel/P6 CSV exports        │
 │  • pdf-submittal.ts   : Extracts specs & pages from raw datasheet PDFs    │
 │  • entity-resolver.ts : Normalized/fuzzy/token matching + margin check    │
@@ -50,7 +50,7 @@ Site Evidence (Phone JPG/PNG, Live Camera, QR Sticker, Packing Slip, Walk Audio/
 └───────────────────────────────────────────────────────────────────────────┘
         │
         ├──▶ MCP Server (src/mcp/server.ts) — 6 tools callable by Amber
-        ├──▶ Field Console UI (src/ui/)     — Light CAD map, camera, CSV/PDF, QR
+        ├──▶ Field Console UI (src/ui/)     — CAD PDF/PNG map, drag-zones, QR
         └──▶ CLI (src/cli/index.ts)         — Terminal automation & CI checks
 ```
 
@@ -97,11 +97,11 @@ pnpm install
 pnpm run build
 ```
 
-### 2. Run the Automated Test Suite (14 tests, offline)
+### 2. Run the Automated Test Suite (15 tests, offline)
 ```bash
 npx tsx --test tests/sitelens.test.ts
 ```
-Covers real PNG & JPEG captures, wrong-floor detection, spec/revision drift, blurry/glared photo refusal, ambiguous unit refusal, unseen temporary project bundles, CSV PO/Submittal/Schedule imports, raw vendor datasheet PDF extraction, printable QR PNGs, closed-loop RFI creation/closure & yard commits, and a live stdio MCP client-server integration test.
+Covers real PNG & JPEG captures, wrong-floor detection, spec/revision drift, blurry/glared photo refusal, ambiguous unit refusal, unseen temporary project bundles, CSV PO/Submittal/Schedule imports, raw vendor datasheet PDF extraction, real floorplan upload & custom drag-drawn zone mapping, printable QR PNGs, closed-loop RFI creation/closure & yard commits, and a live stdio MCP client-server integration test.
 
 ### 3. Run the 7-Scenario CLI Demo
 ```bash
@@ -114,11 +114,14 @@ npx tsx src/ui/server.ts
 # Open http://127.0.0.1:4310
 ```
 Console highlights:
+- **Real Architectural Floorplan Upload (`Upload Floorplan (PDF/PNG)`) & Drag-Draw Zone Mapping (`Draw Zone on Map`):** Rasterize any IFC PDF (`pdfjs-dist`, 100% offline) or PNG/JPG blueprint onto the canvas, click-drag room/bay rectangles directly onto the drawing, and visualize expected vs. mismatched equipment locations with dashed relocation vectors.
 - **Multi-Project Switcher & Builder (`+ New Project`, `+ Zone`):** Spin up real job sites and lay out custom zones on the discipline-coded light architectural floorplan.
 - **Printable QR Zone Stickers (`Print QR Stickers`):** Generate scannable `SITELENS:ZONE=...` PNG tags to tape on site rooms and yard bays.
 - **Live Camera & Universal Photo Capture:** Webcam snapshots (`getUserMedia`) + mobile `capture="environment"` JPG/PNG/WebP uploads (auto-persisted to `field-media/`).
 - **Real Document Ingestion:** Import **PO CSV**, **Submittals CSV**, **Schedule CSV**, and raw **Vendor Datasheet PDFs** (`unpdf` + optional Gemini PDF fallback).
 - **Walk Audio & Closed-Loop Actions:** Browser voice dictation + audio file upload, one-click **Raise / Close Field RFI**, **Post Shipped Qty**, **Move Indoors**, and **Export Report (.md)**.
+
+> **Demo & Pitch:** See [amber-sitelens-demo.mp4](./amber-sitelens-demo.mp4) for the 2-minute narrated walkthrough and [docs/PITCH_AND_DEMO.md](./docs/PITCH_AND_DEMO.md) for the 9-slide pitch outline and timed demo script.
 
 ---
 
