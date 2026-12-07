@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
 import QRCode from "qrcode";
+import { decodeImageBuffer } from "../perception/image-decoder.js";
 import type { DrawingSheet, DrawingZone, ProjectMeta, Submittal } from "./types.js";
 
 export interface ProjectSummary {
@@ -148,6 +149,7 @@ export function addZoneToProject(
     roomName: string;
     zoneType: DrawingZone["zoneType"];
     expectedTags?: string[];
+    svgRect?: { x: number; y: number; w: number; h: number };
   }
 ): DrawingZone {
   const drawingsPath = path.join(projectDir, "drawings.json");
@@ -170,18 +172,105 @@ export function addZoneToProject(
   const totalExisting = sheets.reduce((acc, s) => acc + s.zones.length, 0);
   const col = totalExisting % 3;
   const row = Math.floor(totalExisting / 3);
+  const rect =
+    input.svgRect && input.svgRect.w >= 16 && input.svgRect.h >= 16
+      ? {
+          x: Math.round(input.svgRect.x),
+          y: Math.round(input.svgRect.y),
+          w: Math.round(input.svgRect.w),
+          h: Math.round(input.svgRect.h),
+        }
+      : { x: 24 + col * 258, y: 24 + row * 145, w: 236, h: 122 };
+
   const newZone: DrawingZone = {
     zoneId: normId,
     floor: input.floor || "Level 1",
     roomName: input.roomName || normId,
     gridRef: `${String.fromCharCode(65 + col)}${row + 1}`,
     zoneType: input.zoneType || "electrical_room",
-    svgRect: { x: 24 + col * 258, y: 24 + row * 145, w: 236, h: 122 },
+    svgRect: rect,
     expectedTags: (input.expectedTags ?? []).map((t) => t.trim().toUpperCase()).filter(Boolean),
   };
   targetSheet.zones.push(newZone);
   fs.writeFileSync(drawingsPath, JSON.stringify(sheets, null, 2), "utf8");
   return newZone;
+}
+
+export function setProjectFloorplan(
+  projectDir: string,
+  input: {
+    imageBuffer: Buffer;
+    filename: string;
+    sheetTitle?: string;
+    drawingId?: string;
+  }
+): {
+  drawingId: string;
+  backgroundImage: string;
+  viewBoxWidth: number;
+  viewBoxHeight: number;
+  pixelWidth: number;
+  pixelHeight: number;
+} {
+  const decoded = decodeImageBuffer(input.imageBuffer);
+  const ext = decoded.mimeType === "image/jpeg" ? ".jpg" : ".png";
+  const safeBase =
+    path
+      .basename(input.filename, path.extname(input.filename))
+      .replace(/[^a-zA-Z0-9._-]+/g, "_") || "floorplan";
+  const outName = `${safeBase}${ext}`;
+  const drawingsDir = path.join(projectDir, "drawings");
+  fs.mkdirSync(drawingsDir, { recursive: true });
+  fs.writeFileSync(path.join(drawingsDir, outName), input.imageBuffer);
+
+  const drawingsPath = path.join(projectDir, "drawings.json");
+  const sheets: DrawingSheet[] = fs.existsSync(drawingsPath)
+    ? (JSON.parse(fs.readFileSync(drawingsPath, "utf8")) as DrawingSheet[])
+    : [
+        {
+          drawingId: input.drawingId || "A-101",
+          sheetTitle: input.sheetTitle || "Uploaded Architectural Plan",
+          discipline: "Architectural",
+          revision: "1",
+          zones: [],
+        },
+      ];
+
+  const viewBoxWidth = 800;
+  const viewBoxHeight = Math.max(
+    260,
+    Math.min(1200, Math.round((decoded.height / Math.max(1, decoded.width)) * viewBoxWidth))
+  );
+
+  const primary = sheets[0];
+  primary.backgroundImage = outName;
+  primary.viewBoxWidth = viewBoxWidth;
+  primary.viewBoxHeight = viewBoxHeight;
+  if (input.sheetTitle) primary.sheetTitle = input.sheetTitle;
+  if (input.drawingId) primary.drawingId = input.drawingId;
+
+  // Keep existing zones from other sheets visible or preserve primary
+  fs.writeFileSync(drawingsPath, JSON.stringify(sheets, null, 2), "utf8");
+  return {
+    drawingId: primary.drawingId,
+    backgroundImage: outName,
+    viewBoxWidth,
+    viewBoxHeight,
+    pixelWidth: decoded.width,
+    pixelHeight: decoded.height,
+  };
+}
+
+export function clearProjectFloorplan(projectDir: string): void {
+  const drawingsPath = path.join(projectDir, "drawings.json");
+  if (!fs.existsSync(drawingsPath)) return;
+  const sheets = JSON.parse(fs.readFileSync(drawingsPath, "utf8")) as DrawingSheet[];
+  for (const s of sheets) {
+    delete s.backgroundImage;
+    delete s.viewBoxWidth;
+    delete s.viewBoxHeight;
+  }
+  fs.writeFileSync(drawingsPath, JSON.stringify(sheets, null, 2), "utf8");
 }
 
 export function addSubmittalToProject(projectDir: string, sub: Submittal): Submittal {

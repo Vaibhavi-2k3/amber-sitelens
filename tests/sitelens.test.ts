@@ -12,9 +12,11 @@ import { extractSubmittalFromPdfBuffer } from "../src/core/pdf-submittal.js";
 import { normalizeSyntheticActorId, sanitizeFieldText } from "../src/core/privacy.js";
 import {
   addZoneToProject,
+  clearProjectFloorplan,
   createProject,
   generateQrStickerPng,
   listProjects,
+  setProjectFloorplan,
 } from "../src/core/project-manager.js";
 import { ProjectStore } from "../src/core/project-store.js";
 import { shutdownOcrWorker } from "../src/perception/vision-adapter.js";
@@ -487,5 +489,43 @@ describe("Amber SiteLens Track 02 Suite", () => {
     assert.equal(res.submittal.specs.amperage, "800A");
     assert.equal(res.submittal.specs.frontClearanceMm, 1219);
     assert.equal(res.extractedPageCount, 1);
+  });
+
+  it("uploads real floorplan image, computes viewBox aspect, and maps custom drag-drawn zones", async () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "sitelens-fp-"));
+    try {
+      const proj = createProject(tmpRoot, { name: "Chennai DC Floor 2", projectId: "CHN-02" });
+      const png = new PNG({ width: 1600, height: 900 });
+      const fpBuf = PNG.sync.write(png);
+
+      const fpRes = setProjectFloorplan(proj.dir, {
+        imageBuffer: fpBuf,
+        filename: "IFC_E201.png",
+        sheetTitle: "Level 2 Electrical Plan",
+      });
+      assert.equal(fpRes.viewBoxWidth, 800);
+      assert.equal(fpRes.viewBoxHeight, 450);
+      assert.ok(fs.existsSync(path.join(proj.dir, "drawings", "IFC_E201.png")));
+
+      const mappedZone = addZoneToProject(proj.dir, {
+        zoneId: "MDF-2A",
+        floor: "Level 2",
+        roomName: "Main Distribution Frame 2A",
+        zoneType: "electrical_room",
+        expectedTags: ["UPS-2A", "PDU-2A"],
+        svgRect: { x: 140, y: 80, w: 220, h: 130 },
+      });
+      assert.deepEqual(mappedZone.svgRect, { x: 140, y: 80, w: 220, h: 130 });
+
+      const reloaded = ProjectStore.loadFromDirectory(proj.dir);
+      assert.equal(reloaded.bundle.drawings[0]?.backgroundImage, "IFC_E201.png");
+      assert.equal(reloaded.getZone("MDF-2A")?.zone.svgRect.x, 140);
+
+      clearProjectFloorplan(proj.dir);
+      const cleared = ProjectStore.loadFromDirectory(proj.dir);
+      assert.equal(cleared.bundle.drawings[0]?.backgroundImage, undefined);
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 });

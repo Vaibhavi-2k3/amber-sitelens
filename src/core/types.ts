@@ -100,6 +100,9 @@ export interface DrawingSheet {
   sheetTitle: string;
   discipline: "Electrical" | "Mechanical" | "Architectural" | "Site";
   revision: string;
+  backgroundImage?: string;
+  viewBoxWidth?: number;
+  viewBoxHeight?: number;
   zones: DrawingZone[];
 }
 

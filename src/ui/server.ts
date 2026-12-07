@@ -8,9 +8,11 @@ import { extractSubmittalFromPdfBuffer } from "../core/pdf-submittal.js";
 import {
   addSubmittalToProject,
   addZoneToProject,
+  clearProjectFloorplan,
   createProject,
   generateQrStickerPng,
   listProjects,
+  setProjectFloorplan,
 } from "../core/project-manager.js";
 import { ProjectStore, resolveDefaultProjectDir } from "../core/project-store.js";
 import type { DrawingZone, Submittal } from "../core/types.js";
@@ -114,8 +116,69 @@ export function startWorkbenchServer(
         return;
       }
 
+      if (req.method === "GET" && pathname === "/vendor/pdf.mjs") {
+        const pdfJsPath = path.resolve(
+          process.cwd(),
+          "node_modules/pdfjs-dist/build/pdf.mjs"
+        );
+        res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8" });
+        fs.createReadStream(pdfJsPath).pipe(res);
+        return;
+      }
+
+      if (req.method === "GET" && pathname === "/vendor/pdf.worker.mjs") {
+        const workerPath = path.resolve(
+          process.cwd(),
+          "node_modules/pdfjs-dist/build/pdf.worker.mjs"
+        );
+        res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8" });
+        fs.createReadStream(workerPath).pipe(res);
+        return;
+      }
+
+      if (req.method === "GET" && pathname.startsWith("/api/drawing-image/")) {
+        const fileName = path.basename(pathname.replace("/api/drawing-image/", ""));
+        const filePath = path.join(activeProjectDir, "drawings", fileName);
+        if (!fs.existsSync(filePath)) {
+          sendJson(res, 404, { error: "Drawing image not found" });
+          return;
+        }
+        const mime = /\.jpe?g$/i.test(fileName) ? "image/jpeg" : "image/png";
+        res.writeHead(200, { "Content-Type": mime });
+        fs.createReadStream(filePath).pipe(res);
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/projects/floorplan") {
+        const body = await readBody(req);
+        const rawB64 = typeof body.imageBase64 === "string" ? body.imageBase64 : "";
+        const clean = rawB64.replace(/^data:image\/[\w+.-]+;base64,/i, "");
+        if (!clean) {
+          sendJson(res, 400, { error: "Missing floorplan image data." });
+          return;
+        }
+        const out = setProjectFloorplan(activeProjectDir, {
+          imageBuffer: Buffer.from(clean, "base64"),
+          filename: typeof body.filename === "string" ? body.filename : "floorplan.png",
+          sheetTitle: typeof body.sheetTitle === "string" ? body.sheetTitle : undefined,
+          drawingId: typeof body.drawingId === "string" ? body.drawingId : undefined,
+        });
+        sendJson(res, 200, out);
+        return;
+      }
+
+      if (req.method === "DELETE" && pathname === "/api/projects/floorplan") {
+        clearProjectFloorplan(activeProjectDir);
+        sendJson(res, 200, { ok: true });
+        return;
+      }
+
       if (req.method === "POST" && pathname === "/api/projects/zones") {
         const body = await readBody(req);
+        const svgRect =
+          body.svgRect && typeof body.svgRect === "object"
+            ? (body.svgRect as { x: number; y: number; w: number; h: number })
+            : undefined;
         const zone = addZoneToProject(activeProjectDir, {
           zoneId: String(body.zoneId ?? ""),
           floor: String(body.floor ?? "Level 1"),
@@ -126,6 +189,7 @@ export function startWorkbenchServer(
             : Array.isArray(body.expectedTags)
               ? (body.expectedTags as string[])
               : [],
+          svgRect,
         });
         sendJson(res, 200, zone);
         return;

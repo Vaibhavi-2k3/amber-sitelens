@@ -800,6 +800,12 @@
         <div class="panel-head">
           <div class="panel-title">
             <span>Project Floorplan & Laydown Zones</span>
+            <label class="action-pill" style="padding:3px 9px;font-size:11px;cursor:pointer;background:var(--cobalt-soft);border-color:var(--cobalt-border);color:var(--cobalt);margin:0">
+              <span id="fp-upload-label">Upload Floorplan (PDF/PNG)</span>
+              <input type="file" id="fp-upload" accept="application/pdf,.pdf,image/*" style="display:none" />
+            </label>
+            <button type="button" id="btn-draw-zone" class="action-pill" style="padding:3px 8px;font-size:11px">Draw Zone on Map</button>
+            <button type="button" id="btn-reset-fp" class="action-pill" style="padding:3px 8px;font-size:11px;display:none">Reset Map</button>
             <button type="button" id="btn-add-zone" class="action-pill" style="padding:3px 8px;font-size:11px">+ Zone</button>
             <button type="button" id="btn-qr-sheet" class="action-pill" style="padding:3px 8px;font-size:11px">Print QR Stickers</button>
           </div>
@@ -921,6 +927,7 @@
         </select>
       </div>
       <div class="field"><label>Expected Equipment Tags (comma-separated)</label><input type="text" id="nz-tags" placeholder="e.g. PDU-2A, CRAH-2B" /></div>
+      <div id="nz-rect-info" style="font-family:var(--mono);font-size:11px;color:var(--cobalt);margin-bottom:10px"></div>
       <button type="button" class="run-btn" id="nz-submit">Add Zone to Floorplan</button>
     </div>
   </div>
@@ -1041,7 +1048,19 @@
         : document.getElementById('dc-zone').value;
 
       const svg = document.getElementById('floorplan-svg');
+      const primarySheet = projectData.bundle.drawings[0] || {};
+      const hasBg = Boolean(primarySheet.backgroundImage);
+      const vbW = primarySheet.viewBoxWidth || 800;
+      const vbH = primarySheet.viewBoxHeight || 315;
+      svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+      svg.style.height = hasBg ? `${Math.min(440, Math.max(255, Math.round((vbH / vbW) * 760)))}px` : '255px';
+      document.getElementById('btn-reset-fp').style.display = hasBg ? 'inline-block' : 'none';
+
       const items = [];
+      if (hasBg) {
+        items.push(`<image href="/api/drawing-image/${encodeURIComponent(primarySheet.backgroundImage)}" x="0" y="0" width="${vbW}" height="${vbH}" preserveAspectRatio="none" />`);
+      }
+
       for (const sheet of projectData.bundle.drawings) {
         for (const z of sheet.zones) {
           const r = z.svgRect;
@@ -1050,33 +1069,38 @@
           let stroke = pal.stroke;
           let strokeW = 1.6;
           let titleColor = pal.badge;
+          let fillOpacity = hasBg ? 0.28 : 1;
 
           if (selectedZone && z.zoneId === selectedZone) {
             stroke = '#2563eb';
             strokeW = 2.6;
+            if (hasBg) fillOpacity = 0.38;
           }
           if (expectedZone && z.zoneId === expectedZone) {
             fill = '#ecfdf5';
             stroke = '#059669';
             strokeW = 2.8;
             titleColor = '#047857';
+            if (hasBg) fillOpacity = 0.45;
           }
           if (observedZone && z.zoneId === observedZone && observedZone !== expectedZone) {
             fill = '#fef2f2';
             stroke = '#dc2626';
             strokeW = 2.8;
             titleColor = '#b91c1c';
+            if (hasBg) fillOpacity = 0.45;
           }
 
           items.push(`
             <g class="zone-group" data-zone="${z.zoneId}">
-              <rect class="zone-box" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"
-                fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />
-              <text x="${r.x + 12}" y="${r.y + 22}" fill="${titleColor}" font-size="12" font-weight="700" font-family="monospace">${z.zoneId}</text>
-              <text x="${r.x + r.w - 12}" y="${r.y + 22}" text-anchor="end" fill="#64748b" font-size="9.5" font-family="monospace">${sheet.drawingId} · ${z.gridRef}</text>
-              <text x="${r.x + 12}" y="${r.y + 42}" fill="#0f172a" font-size="11" font-weight="600">${z.roomName}</text>
-              <text x="${r.x + 12}" y="${r.y + 59}" fill="#475569" font-size="10">${z.floor}</text>
-              <text x="${r.x + 12}" y="${r.y + r.h - 14}" fill="${titleColor}" font-size="10" font-weight="600" font-family="monospace">${z.expectedTags.join(' · ') || 'STAGING BAY'}</text>
+              <rect class="zone-box" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"
+                fill="${fill}" fill-opacity="${fillOpacity}" stroke="${stroke}" stroke-width="${strokeW}" />
+              ${hasBg ? `<rect x="${r.x + 6}" y="${r.y + 6}" width="${Math.max(76, Math.min(r.w - 12, z.zoneId.length * 8 + 18))}" height="20" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="${stroke}" stroke-width="1" />` : ''}
+              <text x="${r.x + 12}" y="${r.y + 20}" fill="${titleColor}" font-size="11.5" font-weight="700" font-family="monospace">${z.zoneId}</text>
+              ${!hasBg ? `<text x="${r.x + r.w - 12}" y="${r.y + 22}" text-anchor="end" fill="#64748b" font-size="9.5" font-family="monospace">${sheet.drawingId} · ${z.gridRef}</text>` : ''}
+              ${!hasBg ? `<text x="${r.x + 12}" y="${r.y + 42}" fill="#0f172a" font-size="11" font-weight="600">${z.roomName}</text>` : ''}
+              ${!hasBg ? `<text x="${r.x + 12}" y="${r.y + 59}" fill="#475569" font-size="10">${z.floor}</text>` : ''}
+              <text x="${r.x + 10}" y="${r.y + r.h - 10}" fill="${titleColor}" font-size="9.5" font-weight="700" font-family="monospace" paint-order="stroke" stroke="#ffffff" stroke-width="3">${z.expectedTags.join(' · ') || 'STAGING BAY'}</text>
             </g>
           `);
         }
@@ -1100,7 +1124,7 @@
               </marker>
             </defs>
             <line x1="${c1.x}" y1="${c1.y}" x2="${c2.x}" y2="${c2.y}"
-              stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrow-relocate)" />
+              stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5,4" marker-end="url(#arrow-relocate)" />
           `);
         }
       }
@@ -1108,6 +1132,7 @@
       svg.innerHTML = items.join('');
       svg.querySelectorAll('.zone-group').forEach(g => {
         g.onclick = () => {
+          if (drawMode) return;
           const zId = g.getAttribute('data-zone');
           if (activeTool === 'placement') document.getElementById('pl-zone').value = zId;
           if (activeTool === 'decision') document.getElementById('dc-zone').value = zId;
@@ -1727,7 +1752,137 @@
       await loadProject();
     };
 
-    document.getElementById('btn-add-zone').onclick = () => openModal('modal-zone');
+    let drawMode = false;
+    let pendingDrawnRect = null;
+    let dragStartPt = null;
+
+    function clientToSvgPoint(svg, clientX, clientY) {
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const ctm = svg.getScreenCTM();
+      return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+    }
+
+    function setDrawMode(enabled) {
+      drawMode = enabled;
+      const btn = document.getElementById('btn-draw-zone');
+      const svg = document.getElementById('floorplan-svg');
+      btn.style.background = enabled ? 'var(--cobalt)' : '';
+      btn.style.color = enabled ? '#fff' : '';
+      btn.style.borderColor = enabled ? 'var(--cobalt)' : '';
+      btn.textContent = enabled ? 'Drawing... (Drag on Map)' : 'Draw Zone on Map';
+      svg.style.cursor = enabled ? 'crosshair' : 'default';
+    }
+
+    document.getElementById('btn-draw-zone').onclick = () => setDrawMode(!drawMode);
+
+    const fpSvg = document.getElementById('floorplan-svg');
+    fpSvg.addEventListener('pointerdown', (e) => {
+      if (!drawMode) return;
+      dragStartPt = clientToSvgPoint(fpSvg, e.clientX, e.clientY);
+      const old = document.getElementById('drag-preview-rect');
+      if (old) old.remove();
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('id', 'drag-preview-rect');
+      rect.setAttribute('x', String(dragStartPt.x));
+      rect.setAttribute('y', String(dragStartPt.y));
+      rect.setAttribute('width', '1');
+      rect.setAttribute('height', '1');
+      rect.setAttribute('fill', 'rgba(37, 99, 235, 0.18)');
+      rect.setAttribute('stroke', '#2563eb');
+      rect.setAttribute('stroke-width', '2');
+      rect.setAttribute('stroke-dasharray', '5,3');
+      fpSvg.appendChild(rect);
+    });
+
+    fpSvg.addEventListener('pointermove', (e) => {
+      if (!drawMode || !dragStartPt) return;
+      const curr = clientToSvgPoint(fpSvg, e.clientX, e.clientY);
+      const rect = document.getElementById('drag-preview-rect');
+      if (!rect) return;
+      const x = Math.min(dragStartPt.x, curr.x);
+      const y = Math.min(dragStartPt.y, curr.y);
+      const w = Math.abs(curr.x - dragStartPt.x);
+      const h = Math.abs(curr.y - dragStartPt.y);
+      rect.setAttribute('x', String(x));
+      rect.setAttribute('y', String(y));
+      rect.setAttribute('width', String(w));
+      rect.setAttribute('height', String(h));
+    });
+
+    fpSvg.addEventListener('pointerup', (e) => {
+      if (!drawMode || !dragStartPt) return;
+      const curr = clientToSvgPoint(fpSvg, e.clientX, e.clientY);
+      const x = Math.round(Math.min(dragStartPt.x, curr.x));
+      const y = Math.round(Math.min(dragStartPt.y, curr.y));
+      const w = Math.round(Math.abs(curr.x - dragStartPt.x));
+      const h = Math.round(Math.abs(curr.y - dragStartPt.y));
+      dragStartPt = null;
+      const old = document.getElementById('drag-preview-rect');
+      if (old) old.remove();
+      if (w >= 20 && h >= 20) {
+        pendingDrawnRect = { x, y, w, h };
+        setDrawMode(false);
+        document.getElementById('nz-rect-info').textContent = `Mapped on blueprint: (${x}, ${y}) · ${w}×${h}`;
+        openModal('modal-zone');
+      }
+    });
+
+    async function renderPdfPageToPngDataUrl(file) {
+      const pdfjsLib = await import('/vendor/pdf.mjs');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.mjs';
+      const arrBuf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(arrBuf) }).promise;
+      const page = await pdf.getPage(1);
+      const baseVp = page.getViewport({ scale: 1 });
+      const scale = Math.min(3, Math.max(1.2, 1600 / baseVp.width));
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      return canvas.toDataURL('image/png');
+    }
+
+    document.getElementById('fp-upload').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const lbl = document.getElementById('fp-upload-label');
+      lbl.textContent = 'Loading blueprint...';
+      try {
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        const dataUrl = isPdf
+          ? await renderPdfPageToPngDataUrl(file)
+          : await normalizeImageFileToDataUrl(file);
+        const filename = isPdf ? file.name.replace(/\.pdf$/i, '.png') : file.name;
+        const res = await fetch('/api/projects/floorplan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64: dataUrl, filename })
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          alert(err.error || 'Floorplan upload failed');
+          return;
+        }
+        await loadProject();
+      } finally {
+        lbl.textContent = 'Upload Floorplan (PDF/PNG)';
+        e.target.value = '';
+      }
+    };
+
+    document.getElementById('btn-reset-fp').onclick = async () => {
+      await fetch('/api/projects/floorplan', { method: 'DELETE' });
+      await loadProject();
+    };
+
+    document.getElementById('btn-add-zone').onclick = () => {
+      pendingDrawnRect = null;
+      document.getElementById('nz-rect-info').textContent = '';
+      openModal('modal-zone');
+    };
     document.getElementById('nz-submit').onclick = async () => {
       const zoneId = document.getElementById('nz-id').value.trim();
       if (!zoneId) return alert('Enter a Zone ID.');
@@ -1739,13 +1894,15 @@
           roomName: document.getElementById('nz-name').value.trim() || zoneId,
           floor: document.getElementById('nz-floor').value.trim() || 'Level 1',
           zoneType: document.getElementById('nz-type').value,
-          expectedTags: document.getElementById('nz-tags').value
+          expectedTags: document.getElementById('nz-tags').value,
+          svgRect: pendingDrawnRect || undefined
         })
       });
       if (!res.ok) {
         const err = await res.json();
         return alert(err.error || 'Could not add zone');
       }
+      pendingDrawnRect = null;
       closeModal('modal-zone');
       await loadProject();
     };
