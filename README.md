@@ -121,7 +121,7 @@ Console highlights:
 - **Real Document Ingestion:** Import **PO CSV**, **Submittals CSV**, **Schedule CSV**, and raw **Vendor Datasheet PDFs** (`unpdf` + optional Gemini PDF fallback).
 - **Walk Audio & Closed-Loop Actions:** Browser voice dictation + audio file upload, one-click **Raise / Close Field RFI**, **Post Shipped Qty**, **Move Indoors**, and **Export Report (.md)**.
 
-> **Demo & Pitch:** See [amber-sitelens-demo.mp4](./amber-sitelens-demo.mp4) for the 2-minute narrated walkthrough and [docs/PITCH_AND_DEMO.md](./docs/PITCH_AND_DEMO.md) for the 9-slide pitch outline and timed demo script.
+> **Demo & Pitch:** See [fieldcheck-demo.mp4](./fieldcheck-demo.mp4) for the 2-minute narrated walkthrough and [docs/PITCH_AND_DEMO.md](./docs/PITCH_AND_DEMO.md) for the 9-slide pitch outline and timed demo script.
 
 ---
 
