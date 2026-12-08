@@ -1,9 +1,9 @@
-# Amber SiteLens — Pitch Deck & 5-Minute Demo Script
+# FieldCheck — Pitch Deck & 5-Minute Demo Script
 
 ## Part 1: 9-Slide Pitch Deck Outline
 
 ### Slide 1 — Title
-- **Title:** Amber SiteLens: Contextual Intelligence for Construction & Data Center Sites
+- **Title:** FieldCheck: Contextual Intelligence for Construction & Data Center Sites
 - **Subtitle:** Track 02 · Kaya AI Grand Challenge (Edition 2)
 - **Team:** `<Your Names, College/Company, Student or Professional Division>`
 - **Repo:** `https://github.com/Vaibhavi-2k3/amber-sitelens`
@@ -15,9 +15,9 @@
   - A switchboard (`SWGR-M1`) built to superseded Rev A (`400A`) installed instead of Rev B (`600A`).
   - Short deliveries signed off before the driver leaves; indoor CRAH units left exposed in rain; verbal walk changes violating NEC working clearances.
 
-### Slide 3 — Solution: Amber SiteLens
+### Slide 3 — Solution: FieldCheck
 - An **MCP-native Contextual Intelligence Agent** that turns phone/camera captures, QR tags, packing slips, and walk transcripts into **verified, source-cited JSON decisions** for Amber and immediate **GO / HOLD / ESCALATE** actions for field crews.
-- Key principle: **Zero hallucination.** If a photo is blurred, glared, or matches multiple units ambiguously, SiteLens refuses to guess and requests a targeted recapture.
+- Key principle: **Zero hallucination.** If a photo is blurred, glared, or matches multiple units ambiguously, FieldCheck refuses to guess and requests a targeted recapture.
 
 ### Slide 4 — How It Works (Architecture)
 - **Perception & Quality Gate:** PNG/JPEG decoding, Laplacian sharpness variance + glare washout check, quadrant `jsQR` scanning, offline `tesseract.js` OCR (with contrast-stretch & inverted-plate retries) or optional Gemini/OpenAI VLM.

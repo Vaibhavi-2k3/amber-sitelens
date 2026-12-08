@@ -608,5 +608,5 @@ const isMain =
 if (isMain) {
   const dir = resolveDefaultProjectDir();
   startWorkbenchServer(dir, PORT);
-  console.log(`SiteLens Field Workbench running at http://127.0.0.1:${PORT} (project: ${dir})`);
+  console.log(`FieldCheck running at http://127.0.0.1:${PORT} (project: ${dir})`);
 }

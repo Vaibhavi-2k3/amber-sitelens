@@ -75,7 +75,7 @@ export function extractQrCodesFromImage(img: DecodedImage): string[] {
 
 export function parseKeyValuePayload(payload: string): Record<string, string> {
   const result: Record<string, string> = {};
-  const cleaned = payload.replace(/^SITELENS:/i, "");
+  const cleaned = payload.replace(/^(?:SITELENS|FIELDCHECK):/i, "");
   for (const part of cleaned.split(/[;|,\n]/)) {
     const eq = part.indexOf("=");
     if (eq > 0) {

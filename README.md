@@ -1,11 +1,11 @@
-# Amber SiteLens
+# FieldCheck
 
 **Contextual Intelligence Agent for Construction & Data Center Job Sites**  
 *Kaya AI Grand Challenge (Edition 2) — Track 02: Contextual Intelligence*
 
-**Amber SiteLens** bridges the gap between **what the physical job site shows** (equipment nameplates, room QR stickers, paper packing slips, cargo damage, and site walk notes/audio) and **what Amber's project systems know** (Purchase Orders, Approved Submittals & Vendor PDFs, Drawings/Zones, Construction Schedule, Yard Inventory, and Open RFIs).
+**FieldCheck** bridges the gap between **what the physical job site shows** (equipment nameplates, room QR stickers, paper packing slips, cargo damage, and site walk notes/audio) and **what Amber's project systems know** (Purchase Orders, Approved Submittals & Vendor PDFs, Drawings/Zones, Construction Schedule, Yard Inventory, and Open RFIs).
 
-Built as an **MCP-native agent** (`@modelcontextprotocol/sdk`) with a **daylight-readable Multi-Project Field Verification Console** and **CLI**, SiteLens runs a pixel-level image quality gate, deterministic cross-system entity linking, calibrated confidence scoring, and strict human handoffs—**100% offline by default**, with optional pluggable Gemini/OpenAI multimodal vision & PDF extraction.
+Built as an **MCP-native agent** (`@modelcontextprotocol/sdk`) with a **simple, everyday FieldCheck Web App** and **CLI**, FieldCheck runs a pixel-level image quality gate, deterministic cross-system entity linking, calibrated confidence scoring, and strict human handoffs—**100% offline by default**, with optional pluggable Gemini/OpenAI multimodal vision & PDF extraction.
 
 ---
 
@@ -18,7 +18,7 @@ On data center and industrial builds, crews rarely have time to cross-check half
 - A verbal walk decision (*"shift PDU-3A 450mm north"* or *"pull 2 spare breakers"*) violates **NEC 110.26** working clearance or steals critical-path stock.
 - An indoor-rated **CRAH unit (`CRAH-2A`)** sits uncovered in an outdoor laydown bay four days before install.
 
-SiteLens catches every one of those mismatches with **exact document/photo/row/timestamp citations**—and refuses to guess when evidence is blurred, glared, or ambiguous.
+FieldCheck catches every one of those mismatches with **exact document/photo/row/timestamp citations**—and refuses to guess when evidence is blurred, glared, or ambiguous.
 
 ---
 
@@ -73,7 +73,7 @@ All tools validate inputs with `zod`, return structured JSON (`structuredContent
 
 ## AI Models, Cost & Response Time
 
-SiteLens runs **100% offline by default** and optionally upgrades OCR, audio, and scanned PDF ingestion to a multimodal VLM when an API key is provided (`GEMINI_API_KEY` or `OPENAI_API_KEY`, configurable in env or via the UI's **AI Engine** modal):
+FieldCheck runs **100% offline by default** and optionally upgrades OCR, audio, and scanned PDF ingestion to a multimodal VLM when an API key is provided (`GEMINI_API_KEY` or `OPENAI_API_KEY`, configurable in env or via the UI's **Settings** popup):
 
 | Mode | Perception / Vision / PDF | Linking & Verification | Typical Latency | Est. Cost / Run |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ Console highlights:
 ```json
 {
   "mcpServers": {
-    "amber-sitelens": {
+    "fieldcheck": {
       "command": "npx",
       "args": ["tsx", "src/mcp/server.ts"],
       "cwd": "/path/to/amber-sitelens",

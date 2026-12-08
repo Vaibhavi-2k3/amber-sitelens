@@ -67,7 +67,7 @@ async function main(): Promise<void> {
     } else {
       console.log(
         [
-          "amber-sitelens CLI",
+          "fieldcheck CLI",
           "Usage:",
           "  tsx src/cli/index.ts placement --zone L3-PLANT --image sample-project/field-media/chiller_wrong_floor.png",
           "  tsx src/cli/index.ts delivery --po PO-2026-104 --slip sample-project/field-media/packing_slip_short.png",

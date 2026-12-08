@@ -376,7 +376,7 @@ export function generateMarkdownReport(
     : [];
 
   const md = [
-    `# Amber SiteLens Field Report — ${status}`,
+    `# FieldCheck Report — ${status}`,
     ``,
     `- **Project:** ${store.bundle.meta.projectId} — ${store.bundle.meta.name}`,
     `- **Workflow:** ${tool}`,

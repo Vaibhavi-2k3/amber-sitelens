@@ -29,7 +29,7 @@ import { verifySitePlacement } from "../src/workflows/verify-placement.js";
 const SAMPLE_DIR = path.resolve(process.cwd(), "sample-project");
 const media = (name: string) => path.join(SAMPLE_DIR, "field-media", name);
 
-describe("Amber SiteLens Track 02 Suite", () => {
+describe("FieldCheck Track 02 Suite", () => {
   after(async () => {
     await shutdownOcrWorker();
   });
@@ -386,7 +386,7 @@ describe("Amber SiteLens Track 02 Suite", () => {
 
       const rpt = generateMarkdownReport(tmpDir, after as unknown as Record<string, unknown>);
       assert.ok(fs.existsSync(rpt.path));
-      assert.ok(rpt.markdown.includes("Amber SiteLens Field Report"));
+      assert.ok(rpt.markdown.includes("FieldCheck Report"));
 
       // Test resolving/closing RFI
       const closeRes = commitSiteAction({

@@ -11,7 +11,7 @@ import { verifySitePlacement } from "../workflows/verify-placement.js";
 
 export function createSiteLensMcpServer(): McpServer {
   const server = new McpServer({
-    name: "amber-sitelens",
+    name: "fieldcheck",
     version: "1.0.0",
   });
 
@@ -193,7 +193,7 @@ export function createSiteLensMcpServer(): McpServer {
 
   server.tool(
     "get_project_context",
-    "Inspect loaded project metadata, drawing zones, PO summary, and recent SiteLens verification audit entries.",
+    "Inspect loaded project metadata, drawing zones, PO summary, and recent FieldCheck verification audit entries.",
     {
       projectDir: z.string().optional().describe("Path to project bundle directory"),
     },
