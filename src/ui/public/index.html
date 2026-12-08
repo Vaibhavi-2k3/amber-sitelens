@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SiteLens — Field Verification Console</title>
+  <title>Amber SiteLens — Site Assistant</title>
   <style>
     :root {
-      --bg: #f3f6fb;
+      --bg: #f4f7fb;
       --surface: #ffffff;
       --surface-soft: #f8fafc;
       --ink: #0f172a;
@@ -15,19 +15,12 @@
       --line: #e2e8f0;
       --line-strong: #cbd5e1;
 
-      --cobalt: #2563eb;
-      --cobalt-soft: #eff6ff;
-      --cobalt-border: #bfdbfe;
-
-      --indigo: #4f46e5;
-      --indigo-soft: #eef2ff;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
 
       --teal: #0d9488;
       --teal-soft: #f0fdfa;
-
-      --amber: #d97706;
-      --amber-soft: #fffbeb;
-      --amber-border: #fde68a;
 
       --go: #059669;
       --go-bg: #ecfdf5;
@@ -43,13 +36,11 @@
 
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --radius: 10px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
     }
 
     * { box-sizing: border-box; }
-    html, body { height: 100%; }
     body {
       margin: 0;
       background:
@@ -58,588 +49,356 @@
         var(--bg);
       color: var(--ink);
       font-family: var(--sans);
-      font-size: 13px;
-      line-height: 1.48;
+      font-size: 14px;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
     /* Header */
     .topbar {
-      height: 58px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
-      padding: 0 22px;
+      padding: 10px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
+      flex-wrap: wrap;
       position: sticky;
       top: 0;
       z-index: 20;
-    }
-    .topbar::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      height: 2px;
-      background: linear-gradient(90deg, #2563eb 0%, #0d9488 50%, #f59e0b 100%);
-      opacity: 0.75;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      font-size: 15px;
-      color: var(--ink);
+      font-size: 16px;
     }
     .brand-mark {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       background: linear-gradient(135deg, #2563eb, #0d9488);
       color: #fff;
-      border-radius: 8px;
+      border-radius: 10px;
       display: grid;
       place-items: center;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
-    }
-    .proj-tag {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--cobalt);
-      background: var(--cobalt-soft);
-      border: 1px solid var(--cobalt-border);
-      padding: 3px 9px;
-      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
     }
     .nav-modes {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       background: var(--surface-soft);
       padding: 4px;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 1px solid var(--line);
+      flex-wrap: wrap;
     }
     .nav-btn {
       border: none;
       background: transparent;
       color: var(--ink-2);
-      padding: 6px 13px;
-      font-size: 12px;
-      font-weight: 500;
-      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.15s;
     }
-    .nav-btn:hover { color: var(--ink); background: rgba(255, 255, 255, 0.6); }
+    .nav-btn:hover { color: var(--ink); background: rgba(255,255,255,0.7); }
     .nav-btn.active {
       background: var(--surface);
-      color: var(--cobalt);
-      box-shadow: var(--shadow-sm);
-      font-weight: 600;
-    }
-    .mcp-status {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--go);
-      background: var(--go-bg);
-      border: 1px solid var(--go-border);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--go);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+      color: var(--blue);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
     }
 
-    /* Workspace Layout */
+    /* Main Grid */
     .shell {
       display: grid;
-      grid-template-columns: 380px minmax(0, 1fr);
-      gap: 18px;
-      padding: 18px 22px;
-      max-width: 1580px;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 20px;
+      padding: 20px 24px;
+      max-width: 1520px;
       margin: 0 auto;
     }
     @media (max-width: 1024px) {
       .shell { grid-template-columns: 1fr; padding: 14px; }
-      .topbar { height: auto; padding: 10px 14px; flex-wrap: wrap; }
     }
 
-    /* Left Capture Rail */
-    .rail {
+    .card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      box-shadow: var(--shadow-md);
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      align-self: start;
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
     }
-    .section-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ink-3);
-      text-transform: uppercase;
-      letter-spacing: 0.055em;
-      margin-bottom: 7px;
-    }
-    .preset-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-    }
-    .preset-btn {
-      text-align: left;
-      background: var(--surface-soft);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 10px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .preset-btn:hover {
-      border-color: var(--cobalt-border);
-      background: #fff;
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-sm);
-    }
-    .preset-btn.selected {
-      border-color: var(--cobalt);
-      background: var(--cobalt-soft);
-      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15);
-    }
-    .preset-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
-    .preset-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-    .preset-title { font-size: 12px; font-weight: 600; color: var(--ink); }
-    .preset-sub { font-size: 10.5px; color: var(--ink-3); font-family: var(--mono); padding-left: 13px; display: block; }
+    .rail { display: flex; flex-direction: column; gap: 18px; align-self: start; }
+    .stage { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
-    .field { margin-bottom: 12px; }
-    .field label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ink-2);
-      margin-bottom: 5px;
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
     }
+    .step-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+    }
+    .helper { font-size: 12.5px; color: var(--ink-3); margin-bottom: 10px; }
+
     select, input[type="text"], input[type="number"], textarea {
       width: 100%;
       background: var(--surface-soft);
       color: var(--ink);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 12.5px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
       font-family: inherit;
       outline: none;
       transition: border-color 0.15s, background 0.15s;
     }
     select:focus, input:focus, textarea:focus {
-      border-color: var(--cobalt);
+      border-color: var(--blue);
       background: #fff;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
     }
-    textarea { min-height: 96px; font-family: var(--mono); font-size: 11.5px; resize: vertical; }
+    textarea { min-height: 110px; resize: vertical; }
 
-    .upload-drop {
-      border: 1.5px dashed var(--cobalt-border);
-      border-radius: 8px;
-      padding: 8px 11px;
-      background: var(--cobalt-soft);
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--cobalt);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .upload-drop:hover { background: #dbeafe; }
-    .upload-drop input { display: none; }
-
-    .btn-ghost {
-      background: var(--teal-soft);
-      color: var(--teal);
-      border: 1px solid #99f6e4;
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s;
-    }
-    .btn-ghost:hover { background: #ccfbf1; }
-
-    .frame-box {
-      position: relative;
-      background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      overflow: hidden;
-      min-height: 158px;
-      display: grid;
-      place-items: center;
-      padding: 8px;
-    }
-    .frame-box img {
-      width: 100%;
-      max-height: 185px;
-      object-fit: contain;
-      display: block;
-      border-radius: 4px;
-    }
-    .frame-meta {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      right: 8px;
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 600;
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface-soft);
       color: var(--ink);
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid var(--line);
-      padding: 3px 8px;
-      border-radius: 6px;
-      backdrop-filter: blur(6px);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
     }
+    .btn:hover { background: #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
+    .btn.soft-blue { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue); }
+    .btn.soft-teal { background: var(--teal-soft); border-color: #99f6e4; color: var(--teal); }
+    .btn.soft-green { background: var(--go-bg); border-color: var(--go-border); color: var(--go); }
+    .btn.soft-red { background: var(--hold-bg); border-color: var(--hold-border); color: var(--hold); }
+    .btn.soft-amber { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
 
-    .run-btn {
+    .btn-primary {
       width: 100%;
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #fff;
       border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 13px;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      transition: transform 0.12s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+    /* Quick Demo Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
-      transition: transform 0.12s, box-shadow 0.12s;
+      gap: 6px;
+      transition: all 0.15s;
     }
-    .run-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
-    .run-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+    .chip:hover { border-color: var(--blue-border); color: var(--ink); background: #fff; }
+    .chip.selected { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 
-    /* Right Stage */
-    .stage {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-width: 0;
-    }
-
-    .panel {
-      background: var(--surface);
+    /* Photo Preview */
+    .photo-box {
+      position: relative;
+      background: #f1f5f9;
       border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-md);
+      border-radius: 10px;
+      min-height: 150px;
+      display: grid;
+      place-items: center;
+      padding: 8px;
       overflow: hidden;
     }
+    .photo-box img { width: 100%; max-height: 185px; object-fit: contain; border-radius: 6px; }
+    .photo-pill {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* Map Panel */
     .panel-head {
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-    }
-    .panel-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .legend {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 11px;
-      color: var(--ink-2);
+      gap: 10px;
       flex-wrap: wrap;
+      margin-bottom: 12px;
     }
-    .legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
-
-    /* Airy Light Architectural Floorplan */
+    .panel-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
     .blueprint-wrap {
       background: #f8fbff;
       background-image:
-        linear-gradient(rgba(37, 99, 235, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
-      background-size: 22px 22px;
-      padding: 12px;
+        linear-gradient(rgba(37, 99, 235, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
     }
-    svg.floorplan {
-      width: 100%;
-      height: 255px;
-      display: block;
-    }
+    svg.floorplan { width: 100%; height: 250px; display: block; }
     .zone-group { cursor: pointer; }
     .zone-group:hover rect.zone-box { filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.1)); }
 
-    /* Verdict */
-    .verdict-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-    .verdict-top {
+    /* Big Plain-English Verdict Banner */
+    .verdict-banner {
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1.5px solid;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--line);
-    }
-    .stamp {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 13px;
-      border-radius: 8px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      border: 1.5px solid;
-    }
-    .stamp.go { color: var(--go); background: var(--go-bg); border-color: var(--go-border); }
-    .stamp.hold { color: var(--hold); background: var(--hold-bg); border-color: var(--hold-border); }
-    .stamp.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-border); }
-
-    .metrics-strip {
-      display: flex;
-      gap: 18px;
       flex-wrap: wrap;
-      align-items: center;
+      margin-bottom: 14px;
     }
-    .metric { display: flex; flex-direction: column; gap: 2px; }
-    .metric-k { font-size: 10px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
-    .metric-v { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .verdict-banner.go { background: var(--go-bg); border-color: var(--go-border); }
+    .verdict-banner.hold { background: var(--hold-bg); border-color: var(--hold-border); }
+    .verdict-banner.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+    .verdict-title { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
+    .verdict-banner.go .verdict-title { color: var(--go); }
+    .verdict-banner.hold .verdict-title { color: var(--hold); }
+    .verdict-banner.warn .verdict-title { color: var(--warn); }
+    .verdict-sub { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-2); }
 
-    .action-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .action-pill {
-      background: var(--surface-soft);
-      border: 1px solid var(--line-strong);
-      color: var(--ink);
-      border-radius: 7px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .action-pill:hover { background: #fff; box-shadow: var(--shadow-sm); }
-    .action-pill.danger { color: var(--hold); background: var(--hold-bg); border-color: var(--hold-border); }
-    .action-pill.success { color: var(--go); background: var(--go-bg); border-color: var(--go-border); }
-    .action-pill.amber { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-border); }
-
-    .conf-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
-    @media (max-width: 760px) { .conf-grid { grid-template-columns: 1fr 1fr; } }
-    .conf-cell {
-      background: var(--surface-soft);
+    .sure-pill {
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-radius: 10px;
+      padding: 8px 12px;
+      text-align: right;
+      min-width: 115px;
     }
-    .conf-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); margin-bottom: 6px; }
-    .conf-head strong { font-family: var(--mono); color: var(--ink); }
-    .meter { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
-    .meter > i { display: block; height: 100%; border-radius: 99px; transition: width 0.25s; }
+    .sure-num { font-size: 18px; font-weight: 800; color: var(--ink); display: block; }
+    .sure-lbl { font-size: 11px; color: var(--ink-3); font-weight: 600; }
 
-    .findings-cols {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 14px;
-    }
-    @media (max-width: 900px) { .findings-cols { grid-template-columns: 1fr; } }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
 
-    .finding {
+    .issue-card {
+      border-radius: 10px;
+      padding: 11px 13px;
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
-      background: var(--surface);
       margin-bottom: 8px;
+      font-size: 13.5px;
     }
-    .finding.critical { background: var(--hold-bg); border-color: var(--hold-border); border-left: 4px solid var(--hold); }
-    .finding.warning { background: var(--warn-bg); border-color: var(--warn-border); border-left: 4px solid var(--warn); }
-    .finding.ok { background: var(--go-bg); border-color: var(--go-border); border-left: 4px solid var(--go); }
-    .finding-code { font-family: var(--mono); font-size: 10.5px; font-weight: 700; margin-bottom: 3px; }
-    .finding-text { font-size: 12.5px; color: var(--ink); }
-    .finding-diff {
-      margin-top: 6px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-2);
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .issue-card.critical { background: var(--hold-bg); border-color: var(--hold-border); }
+    .issue-card.warning { background: var(--warn-bg); border-color: var(--warn-border); }
+    .issue-card.ok { background: var(--go-bg); border-color: var(--go-border); }
 
-    .action-item {
+    .step-row {
       display: flex;
+      gap: 10px;
       align-items: flex-start;
-      gap: 9px;
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
+      padding: 9px 11px;
       background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
       margin-bottom: 7px;
-      font-size: 12px;
-    }
-    .action-bullet {
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: var(--cobalt-soft);
-      color: var(--cobalt);
-      border: 1px solid var(--cobalt-border);
-      flex-shrink: 0;
-      margin-top: 1px;
+      font-size: 13px;
     }
 
-    /* Tabbed Inspector */
+    /* Bottom Tabs */
     .subtabs {
       display: flex;
-      border-bottom: 1px solid var(--line);
-      background: var(--surface-soft);
-      padding: 0 14px;
       gap: 6px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
     .subtab {
       border: none;
       background: transparent;
-      padding: 10px 12px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink-2);
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-3);
       cursor: pointer;
       border-bottom: 2px solid transparent;
     }
-    .subtab.active {
-      color: var(--cobalt);
-      font-weight: 600;
-      border-bottom-color: var(--cobalt);
-    }
-    .tab-pane { padding: 14px 16px; display: none; max-height: 300px; overflow: auto; }
+    .subtab.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .tab-pane { display: none; max-height: 310px; overflow: auto; }
     .tab-pane.active { display: block; }
 
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
+    table.clean-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.clean-table th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+      color: var(--ink-3); padding: 7px 8px; border-bottom: 1px solid var(--line);
     }
-    table.data-table th {
-      text-align: left;
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-3);
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--line);
-    }
-    table.data-table td {
-      padding: 7px 8px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-    }
-    .src-badge {
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--indigo-soft);
-      border: 1px solid #c7d2fe;
-      color: var(--indigo);
-      text-transform: uppercase;
+    table.clean-table td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .tag-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border);
     }
     pre.json-view {
-      margin: 0;
-      background: #f8fafc;
-      color: #0f172a;
-      border: 1px solid var(--line);
-      padding: 12px;
-      border-radius: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
-      line-height: 1.5;
-      overflow: auto;
+      margin: 0; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px;
+      padding: 12px; font-family: var(--mono); font-size: 11.5px; overflow: auto;
     }
+    details summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--blue); user-select: none; }
 
-    /* Clean Light Modal */
+    /* Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.35);
-      backdrop-filter: blur(3px);
-      display: none;
-      place-items: center;
-      z-index: 50;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(3px);
+      display: none; place-items: center; z-index: 50; padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
     .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
-      width: 100%;
-      max-width: 540px;
-      max-height: 85vh;
-      overflow: auto;
-      padding: 18px 20px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16); width: 100%; max-width: 520px;
+      max-height: 85vh; overflow: auto; padding: 20px 22px;
     }
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--line);
-    }
-    .modal-head h3 { margin: 0; font-size: 15px; }
-    .qr-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 12px;
-    }
-    .qr-card {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px;
-      text-align: center;
-      background: var(--surface-soft);
-    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .qr-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; background: var(--surface-soft); }
     .qr-card img { width: 120px; height: 120px; display: block; margin: 0 auto 6px; }
     @media print {
       .topbar, .rail, .stage, .modal-head button { display: none !important; }
@@ -652,169 +411,155 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
           <circle cx="12" cy="12" r="3"/>
         </svg>
       </div>
       <span>Amber SiteLens</span>
-      <select id="project-select" style="width:auto;max-width:250px;padding:4px 9px;font-size:12px;border-radius:999px;background:var(--cobalt-soft);border-color:var(--cobalt-border);color:var(--cobalt);font-weight:600"></select>
-      <button type="button" id="btn-new-proj" class="action-pill" style="padding:4px 9px;font-size:11.5px">+ New Project</button>
+      <select id="project-select" style="width:auto;max-width:240px;padding:5px 12px;font-size:13px;border-radius:999px;background:var(--blue-soft);border-color:var(--blue-border);color:var(--blue);font-weight:600"></select>
+      <button type="button" id="btn-new-proj" class="btn" style="padding:6px 11px;font-size:12.5px">+ New Site</button>
     </div>
 
-    <nav class="nav-modes" id="tool-tabs" aria-label="Inspection mode">
-      <button class="nav-btn active" data-tool="placement">Site Placement</button>
-      <button class="nav-btn" data-tool="delivery">Gate Receiving</button>
-      <button class="nav-btn" data-tool="decision">Walk Decisions</button>
-      <button class="nav-btn" data-tool="locate">Yard Locate</button>
+    <nav class="nav-modes" id="tool-tabs">
+      <button class="nav-btn active" data-tool="placement">1. Check Equipment</button>
+      <button class="nav-btn" data-tool="delivery">2. Check Delivery</button>
+      <button class="nav-btn" data-tool="decision">3. Site Walk Notes</button>
+      <button class="nav-btn" data-tool="locate">4. Find Materials</button>
     </nav>
 
-    <div style="display:flex;align-items:center;gap:8px">
-      <button type="button" id="btn-settings" class="action-pill" style="padding:4px 10px;font-size:11.5px">AI Engine</button>
-      <div class="mcp-status">
-        <span class="dot"></span>
-        <span>MCP Ready</span>
-      </div>
-    </div>
+    <button type="button" id="btn-settings" class="btn" style="padding:6px 12px;font-size:12.5px">Settings</button>
   </header>
 
   <div class="shell">
-    <!-- Left Capture Rail -->
+    <!-- Left Guided Action Panel -->
     <aside class="rail">
-      <div>
-        <div class="section-label">Field Test Scenarios</div>
-        <div class="preset-grid" id="scenario-buttons"></div>
+      <div class="card">
+        <div class="step-title">Try a Quick Example</div>
+        <div class="helper">Click any sample below to see how SiteLens works, or use your own photo and files.</div>
+        <div class="chips" id="scenario-buttons"></div>
       </div>
 
-      <div id="form-placement">
+      <!-- Task 1: Check Equipment -->
+      <div class="card" id="form-placement">
+        <div class="step-title"><span class="step-badge">1</span>Take or Pick an Equipment Photo</div>
+        <div class="btn-row" style="margin-bottom:10px">
+          <label class="btn soft-blue" style="flex:1;margin:0">
+            <span id="upload-label">Upload Photo</span>
+            <input type="file" id="pl-upload" accept="image/*" capture="environment" style="display:none" />
+          </label>
+          <button type="button" id="cam-toggle" class="btn soft-teal">Use Camera</button>
+        </div>
+
         <div class="field">
-          <label for="pl-zone">Staged Zone (click floorplan or select)</label>
+          <select id="pl-media" title="Or choose a sample site photo"></select>
+        </div>
+
+        <div class="photo-box" style="margin-bottom:10px">
+          <img id="pl-preview" alt="Equipment photo preview" />
+          <video id="cam-video" autoplay playsinline style="display:none;width:100%;max-height:185px;object-fit:cover;border-radius:6px"></video>
+          <div class="photo-pill" id="pl-frame-meta">Ready to check</div>
+        </div>
+        <button type="button" id="cam-snap" class="btn-primary" style="display:none;margin-bottom:12px;background:var(--teal)">Take Picture</button>
+
+        <div class="step-title" style="margin-top:14px"><span class="step-badge">2</span>Which Room Are You In?</div>
+        <div class="field">
           <select id="pl-zone"></select>
         </div>
-        <div class="field">
-          <label for="pl-media">Site Camera Capture</label>
-          <select id="pl-media"></select>
-        </div>
-        <div class="field">
-          <div style="display:flex;gap:7px;align-items:stretch">
-            <label class="upload-drop" style="flex:1">
-              <span id="upload-label">Upload site photo (JPG/PNG)...</span>
-              <span class="src-badge">IMG</span>
-              <input type="file" id="pl-upload" accept="image/*" capture="environment" />
-            </label>
-            <button type="button" id="cam-toggle" class="btn-ghost">Use Camera</button>
+
+        <details style="margin-bottom:14px">
+          <summary>Add extra note (optional)</summary>
+          <div style="margin-top:8px">
+            <input type="text" id="pl-hint" placeholder="e.g. sticker partially scratched" />
           </div>
-        </div>
-        <div class="field">
-          <div class="frame-box">
-            <img id="pl-preview" alt="Captured nameplate" />
-            <video id="cam-video" autoplay playsinline style="display:none;width:100%;max-height:185px;object-fit:cover;border-radius:4px"></video>
-            <div class="frame-meta" id="pl-frame-meta">
-              <span>Ready</span>
-              <span>QR + OCR</span>
-            </div>
-          </div>
-          <button type="button" id="cam-snap" class="run-btn" style="display:none;margin-top:7px;background:linear-gradient(135deg,#0d9488,#0f766e)">Capture Snapshot</button>
-        </div>
-        <div class="field">
-          <label for="pl-hint">Supplementary Field Note (optional)</label>
-          <input type="text" id="pl-hint" placeholder="e.g. partial tag obscured" />
-        </div>
-        <button class="run-btn" id="run-placement">Verify Placement</button>
+        </details>
+
+        <button class="btn-primary" id="run-placement">Check Equipment</button>
       </div>
 
-      <div id="form-delivery" style="display:none">
+      <!-- Task 2: Check Delivery -->
+      <div class="card" id="form-delivery" style="display:none">
+        <div class="step-title"><span class="step-badge">1</span>Upload Packing Slip Photo</div>
+        <div class="btn-row" style="margin-bottom:10px">
+          <label class="btn soft-blue" style="flex:1;margin:0">
+            <span id="dl-upload-label">Upload Slip Photo</span>
+            <input type="file" id="dl-upload" accept="image/*" capture="environment" style="display:none" />
+          </label>
+        </div>
+        <div class="field"><select id="dl-slip"></select></div>
+        <div class="photo-box" style="margin-bottom:12px"><img id="dl-preview" alt="Packing slip preview" /></div>
+
+        <div class="step-title"><span class="step-badge">2</span>Any Damage or Notes?</div>
         <div class="field">
-          <label for="dl-po">Purchase Order (blank = auto-detect)</label>
-          <input type="text" id="dl-po" placeholder="e.g. PO-2026-104" />
+          <input type="text" id="dl-cargo-hint" placeholder="e.g. Box crushed, forklift puncture, or Looks good" />
         </div>
         <div class="field">
-          <label for="dl-slip">Packing Slip Capture</label>
-          <select id="dl-slip"></select>
+          <input type="text" id="dl-audio" placeholder="Driver note (optional, e.g. DRIVER-04 at Gate 2)" />
         </div>
-        <div class="field">
-          <label class="upload-drop">
-            <span id="dl-upload-label">Upload packing slip photo (JPG/PNG)...</span>
-            <span class="src-badge">IMG</span>
-            <input type="file" id="dl-upload" accept="image/*" capture="environment" />
+
+        <details style="margin-bottom:14px">
+          <summary>Advanced: Enter PO or paste slip text</summary>
+          <div style="margin-top:8px">
+            <input type="text" id="dl-po" placeholder="PO Number (auto-detected if blank)" style="margin-bottom:8px" />
+            <textarea id="dl-slip-text" placeholder="Optional raw packing slip text"></textarea>
+          </div>
+        </details>
+
+        <button class="btn-primary" id="run-delivery">Check Delivery</button>
+      </div>
+
+      <!-- Task 3: Site Walk Notes -->
+      <div class="card" id="form-decision" style="display:none">
+        <div class="step-title"><span class="step-badge">1</span>Select Area of Site Walk</div>
+        <div class="field"><select id="dc-zone"></select></div>
+
+        <div class="step-title" style="margin-top:14px"><span class="step-badge">2</span>Speak or Type What Was Decided</div>
+        <div class="btn-row" style="margin-bottom:8px">
+          <button type="button" id="mic-btn" class="btn soft-teal">Speak Note</button>
+          <label class="btn" style="margin:0">
+            <span>Upload Audio</span>
+            <input type="file" id="audio-upload" accept="audio/*" style="display:none" />
           </label>
         </div>
         <div class="field">
-          <div class="frame-box">
-            <img id="dl-preview" alt="Packing slip capture" />
-          </div>
+          <textarea id="dc-transcript" placeholder="Example: Shift PDU-3A 450mm north in L3-ELEC"></textarea>
         </div>
-        <div class="field">
-          <label for="dl-slip-text">Slip Text Override (optional)</label>
-          <textarea id="dl-slip-text" placeholder="Paste raw slip lines to test unseen POs"></textarea>
-        </div>
-        <div class="field">
-          <label for="dl-cargo-hint">Cargo / Crate Condition</label>
-          <input type="text" id="dl-cargo-hint" placeholder="e.g. FORKLIFT PUNCTURE ON CRATE 2" />
-        </div>
-        <div class="field">
-          <label for="dl-audio">Gatehouse Voice Note (synthetic ID)</label>
-          <input type="text" id="dl-audio" placeholder="e.g. DRIVER-04 at Gate 2" />
-        </div>
-        <button class="run-btn" id="run-delivery">Reconcile Delivery</button>
+        <button class="btn-primary" id="run-decision">Check for Conflicts</button>
       </div>
 
-      <div id="form-decision" style="display:none">
+      <!-- Task 4: Find Materials -->
+      <div class="card" id="form-locate" style="display:none">
+        <div class="step-title"><span class="step-badge">1</span>What Are You Looking For?</div>
+        <div class="helper">Leave blank to scan all stored items and see what needs to be moved inside or staged soon.</div>
         <div class="field">
-          <label for="dc-zone">Walkthrough Zone</label>
-          <select id="dc-zone"></select>
+          <input type="text" id="lc-query" placeholder="Item name or tag (e.g. CRAH-2A)" />
         </div>
         <div class="field">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px">
-            <label for="dc-transcript" style="margin:0">Walk Transcript</label>
-            <div style="display:flex;gap:5px">
-              <button type="button" id="mic-btn" class="btn-ghost" style="padding:3px 8px;font-size:11px">Dictate</button>
-              <label class="btn-ghost" style="padding:3px 8px;font-size:11px;cursor:pointer;margin:0">
-                <span>Audio File</span>
-                <input type="file" id="audio-upload" accept="audio/*" style="display:none" />
-              </label>
-            </div>
-          </div>
-          <textarea id="dc-transcript" style="min-height:175px"></textarea>
-        </div>
-        <button class="run-btn" id="run-decision">Extract & Check Conflicts</button>
-      </div>
-
-      <div id="form-locate" style="display:none">
-        <div class="field">
-          <label for="lc-query">Equipment Tag / Part / Bay (blank = all)</label>
-          <input type="text" id="lc-query" placeholder="e.g. CRAH-2A or BAY-A1" />
-        </div>
-        <div class="field">
-          <label for="lc-days">Schedule Lookahead (days)</label>
+          <label for="lc-days" style="font-size:12.5px;color:var(--ink-2);font-weight:600;display:block;margin-bottom:4px">Check schedule for next (days)</label>
           <input type="number" id="lc-days" value="14" />
         </div>
-        <button class="run-btn" id="run-locate">Scan Yard & Schedule</button>
+        <button class="btn-primary" id="run-locate">Find Materials</button>
       </div>
     </aside>
 
-    <!-- Main Stage -->
+    <!-- Right Workspace -->
     <main class="stage">
-      <!-- Light Architectural Blueprint -->
-      <section class="panel">
+      <!-- Site Map -->
+      <section class="card">
         <div class="panel-head">
-          <div class="panel-title">
-            <span>Project Floorplan & Laydown Zones</span>
-            <label class="action-pill" style="padding:3px 9px;font-size:11px;cursor:pointer;background:var(--cobalt-soft);border-color:var(--cobalt-border);color:var(--cobalt);margin:0">
-              <span id="fp-upload-label">Upload Floorplan (PDF/PNG)</span>
+          <div>
+            <h2>Site Map &amp; Rooms</h2>
+            <div style="font-size:12px;color:var(--ink-3)" id="map-hint">Click any room to select it, or upload your own building blueprint.</div>
+          </div>
+          <div class="btn-row">
+            <label class="btn soft-blue" style="padding:5px 10px;font-size:12px;margin:0">
+              <span id="fp-upload-label">Upload Floorplan</span>
               <input type="file" id="fp-upload" accept="application/pdf,.pdf,image/*" style="display:none" />
             </label>
-            <button type="button" id="btn-draw-zone" class="action-pill" style="padding:3px 8px;font-size:11px">Draw Zone on Map</button>
-            <button type="button" id="btn-reset-fp" class="action-pill" style="padding:3px 8px;font-size:11px;display:none">Reset Map</button>
-            <button type="button" id="btn-add-zone" class="action-pill" style="padding:3px 8px;font-size:11px">+ Zone</button>
-            <button type="button" id="btn-qr-sheet" class="action-pill" style="padding:3px 8px;font-size:11px">Print QR Stickers</button>
-          </div>
-          <div class="legend">
-            <span><i class="swatch" style="background:#0284c7"></i> Mechanical</span>
-            <span><i class="swatch" style="background:#6d28d9"></i> Electrical / Data</span>
-            <span><i class="swatch" style="background:#d97706"></i> Yard Bays</span>
-            <span><i class="swatch" style="background:#059669"></i> Expected</span>
-            <span><i class="swatch" style="background:#dc2626"></i> Mismatch</span>
+            <button type="button" id="btn-draw-zone" class="btn" style="padding:5px 10px;font-size:12px">Mark Room on Map</button>
+            <button type="button" id="btn-reset-fp" class="btn" style="padding:5px 10px;font-size:12px;display:none">Reset Map</button>
+            <button type="button" id="btn-add-zone" class="btn" style="padding:5px 10px;font-size:12px">+ Add Room</button>
+            <button type="button" id="btn-qr-sheet" class="btn" style="padding:5px 10px;font-size:12px">Print QR Tags</button>
           </div>
         </div>
         <div class="blueprint-wrap">
@@ -822,151 +567,134 @@
         </div>
       </section>
 
-      <!-- Inspection Verdict -->
-      <section class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Verification Verdict</div>
-          <div class="metrics-strip" id="telemetry-strip"></div>
-        </div>
-        <div class="verdict-body" id="verdict-panel">
-          <div style="color:var(--ink-2)">Select a field capture or scenario on the left and run verification to inspect cross-system matches, citations, and calibrated confidence.</div>
-        </div>
+      <!-- Plain-English Result -->
+      <section class="card" id="verdict-panel">
+        <h2 style="margin:0 0 6px;font-size:16px">Result</h2>
+        <div style="color:var(--ink-2)">Pick a quick example on the left or upload a photo and click <strong>Check Equipment</strong> to see the answer.</div>
       </section>
 
-      <!-- Tabbed Inspector -->
-      <section class="panel">
+      <!-- Clean Bottom Details -->
+      <section class="card">
         <div class="subtabs" id="inspector-tabs">
-          <button class="subtab active" data-pane="pane-citations">Sources & Citations (<span id="cite-count">0</span>)</button>
-          <button class="subtab" data-pane="pane-records">Project Records</button>
-          <button class="subtab" data-pane="pane-json">MCP JSON Output</button>
-          <button class="subtab" data-pane="pane-audit">Audit Trail (<span id="audit-count">0</span>)</button>
+          <button class="subtab active" data-pane="pane-citations">Where This Answer Came From (<span id="cite-count">0</span>)</button>
+          <button class="subtab" data-pane="pane-records">Project Files &amp; Open Issues</button>
+          <button class="subtab" data-pane="pane-audit">Activity History (<span id="audit-count">0</span>)</button>
+          <button class="subtab" data-pane="pane-json">Developer / MCP Details</button>
         </div>
 
         <div id="pane-citations" class="tab-pane active">
-          <table class="data-table">
-            <thead>
-              <tr><th>Source</th><th>Document</th><th>Locator</th><th>Evidence Snippet</th></tr>
-            </thead>
+          <table class="clean-table">
+            <thead><tr><th>Source</th><th>Document</th><th>Exact Spot</th><th>Details</th></tr></thead>
             <tbody id="citations-body">
-              <tr><td colspan="4" style="color:var(--ink-3)">Run any check to view document, drawing, PO, and photo citations.</td></tr>
+              <tr><td colspan="4" style="color:var(--ink-3)">Run a check to see the exact orders, drawings, and photos behind the answer.</td></tr>
             </tbody>
           </table>
         </div>
 
         <div id="pane-records" class="tab-pane">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-            <input type="text" id="rec-search" placeholder="Filter by tag, PO, vendor, zone, or RFI..." style="flex:1;min-width:180px" />
-            <label class="upload-drop" style="padding:5px 10px">
-              <span>Import PO CSV</span>
-              <input type="file" id="csv-po-upload" accept=".csv,text/csv" />
+          <div class="btn-row" style="margin-bottom:12px;align-items:center">
+            <input type="text" id="rec-search" placeholder="Search items, orders, rooms, or issues..." style="flex:1;min-width:190px" />
+            <label class="btn" style="padding:6px 10px;font-size:12px;margin:0">
+              <span>Add Orders (CSV)</span>
+              <input type="file" id="csv-po-upload" accept=".csv,text/csv" style="display:none" />
             </label>
-            <label class="upload-drop" style="padding:5px 10px">
-              <span>Import Submittals CSV</span>
-              <input type="file" id="csv-sub-upload" accept=".csv,text/csv" />
+            <label class="btn" style="padding:6px 10px;font-size:12px;margin:0">
+              <span>Add Specs (CSV)</span>
+              <input type="file" id="csv-sub-upload" accept=".csv,text/csv" style="display:none" />
             </label>
-            <label class="upload-drop" style="padding:5px 10px;background:var(--indigo-soft);border-color:#c7d2fe;color:var(--indigo)">
-              <span>Import Datasheet PDF</span>
-              <input type="file" id="pdf-sub-upload" accept="application/pdf,.pdf" />
+            <label class="btn soft-blue" style="padding:6px 10px;font-size:12px;margin:0">
+              <span>Add Spec Sheet (PDF)</span>
+              <input type="file" id="pdf-sub-upload" accept="application/pdf,.pdf" style="display:none" />
             </label>
-            <label class="upload-drop" style="padding:5px 10px">
-              <span>Import Schedule CSV</span>
-              <input type="file" id="csv-sched-upload" accept=".csv,text/csv" />
+            <label class="btn" style="padding:6px 10px;font-size:12px;margin:0">
+              <span>Add Schedule (CSV)</span>
+              <input type="file" id="csv-sched-upload" accept=".csv,text/csv" style="display:none" />
             </label>
           </div>
-          <div id="csv-feedback" style="font-size:11.5px;color:var(--go);margin-bottom:6px"></div>
-          <div id="records-view" style="color:var(--ink-2)">Loading project knowledge base...</div>
-        </div>
-
-        <div id="pane-json" class="tab-pane">
-          <pre class="json-view" id="raw-json">{}</pre>
+          <div id="csv-feedback" style="font-size:12.5px;font-weight:600;color:var(--go);margin-bottom:8px"></div>
+          <div id="records-view">Loading project files...</div>
         </div>
 
         <div id="pane-audit" class="tab-pane">
-          <table class="data-table">
-            <thead>
-              <tr><th>Audit ID</th><th>Tool</th><th>Status</th><th>Conf.</th><th>Summary</th></tr>
-            </thead>
+          <table class="clean-table">
+            <thead><tr><th>Action</th><th>Outcome</th><th>Sure</th><th>Summary</th></tr></thead>
             <tbody id="audit-body"></tbody>
           </table>
+        </div>
+
+        <div id="pane-json" class="tab-pane">
+          <div id="telemetry-strip" style="font-size:12px;color:var(--ink-2);margin-bottom:8px"></div>
+          <pre class="json-view" id="raw-json">{}</pre>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- New Project Modal -->
+  <!-- New Site Modal -->
   <div id="modal-project" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-head">
-        <h3>Create Real Site Project</h3>
-        <button type="button" class="action-pill" onclick="closeModal('modal-project')">Close</button>
-      </div>
-      <div class="field"><label>Project Name</label><input type="text" id="np-name" placeholder="e.g. Hyderabad 10MW Data Hall" /></div>
-      <div class="field"><label>Project ID / Code</label><input type="text" id="np-id" placeholder="e.g. HYD-DC-02" /></div>
-      <div class="field"><label>Location</label><input type="text" id="np-loc" placeholder="e.g. Hyderabad, India" /></div>
-      <button type="button" class="run-btn" id="np-submit">Create Project & Switch</button>
+      <div class="modal-head"><h3>Create New Job Site</h3><button type="button" class="btn" onclick="closeModal('modal-project')">Close</button></div>
+      <div class="field"><label>Site Name</label><input type="text" id="np-name" placeholder="e.g. Hyderabad Data Center" /></div>
+      <div class="field"><label>Short Code</label><input type="text" id="np-id" placeholder="e.g. HYD-DC-02" /></div>
+      <div class="field"><label>City / Location</label><input type="text" id="np-loc" placeholder="e.g. Hyderabad" /></div>
+      <button type="button" class="btn-primary" id="np-submit">Create &amp; Open Site</button>
     </div>
   </div>
 
-  <!-- Add Zone Modal -->
+  <!-- Add Room Modal -->
   <div id="modal-zone" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-head">
-        <h3>Add Drawing Zone / Bay</h3>
-        <button type="button" class="action-pill" onclick="closeModal('modal-zone')">Close</button>
-      </div>
-      <div class="field"><label>Zone ID</label><input type="text" id="nz-id" placeholder="e.g. DH-02" /></div>
-      <div class="field"><label>Room / Bay Name</label><input type="text" id="nz-name" placeholder="e.g. Data Hall 02" /></div>
-      <div class="field"><label>Floor / Level</label><input type="text" id="nz-floor" placeholder="e.g. Level 2" /></div>
+      <div class="modal-head"><h3>Add Room or Storage Bay</h3><button type="button" class="btn" onclick="closeModal('modal-zone')">Close</button></div>
+      <div class="field"><label>Room / Bay Code</label><input type="text" id="nz-id" placeholder="e.g. DH-02" /></div>
+      <div class="field"><label>Friendly Name</label><input type="text" id="nz-name" placeholder="e.g. Data Hall 02" /></div>
+      <div class="field"><label>Floor</label><input type="text" id="nz-floor" placeholder="e.g. Level 2" /></div>
       <div class="field">
-        <label>Zone Discipline</label>
+        <label>Room Type</label>
         <select id="nz-type">
           <option value="electrical_room">Electrical Room</option>
-          <option value="plant_room">Mechanical Plant Room</option>
+          <option value="plant_room">Chiller / Mechanical Room</option>
           <option value="data_hall">Data Hall</option>
-          <option value="laydown_yard">Laydown Yard / Bay</option>
+          <option value="laydown_yard">Storage / Yard Bay</option>
         </select>
       </div>
-      <div class="field"><label>Expected Equipment Tags (comma-separated)</label><input type="text" id="nz-tags" placeholder="e.g. PDU-2A, CRAH-2B" /></div>
-      <div id="nz-rect-info" style="font-family:var(--mono);font-size:11px;color:var(--cobalt);margin-bottom:10px"></div>
-      <button type="button" class="run-btn" id="nz-submit">Add Zone to Floorplan</button>
+      <div class="field"><label>Equipment Expected Here (comma-separated)</label><input type="text" id="nz-tags" placeholder="e.g. PDU-2A, CRAH-2B" /></div>
+      <div id="nz-rect-info" style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:10px"></div>
+      <button type="button" class="btn-primary" id="nz-submit">Save Room</button>
     </div>
   </div>
 
-  <!-- Printable QR Stickers Modal -->
+  <!-- Print QR Tags Modal -->
   <div id="modal-qr" class="modal-backdrop">
     <div class="modal-card" style="max-width:680px">
       <div class="modal-head">
-        <h3>Printable Site Zone QR Stickers</h3>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="action-pill success" onclick="window.print()">Print Sheet</button>
-          <button type="button" class="action-pill" onclick="closeModal('modal-qr')">Close</button>
+        <h3>Printable Room QR Tags</h3>
+        <div class="btn-row">
+          <button type="button" class="btn soft-green" onclick="window.print()">Print</button>
+          <button type="button" class="btn" onclick="closeModal('modal-qr')">Close</button>
         </div>
       </div>
-      <p style="font-size:12px;color:var(--ink-2);margin-top:0">Tape these QR tags on room doors, electrical panels, or yard bays. SiteLens decodes them automatically from phone camera captures.</p>
+      <p style="font-size:13px;color:var(--ink-2);margin-top:0">Print and tape these on room doors or storage bays. Scanning them with a phone tells SiteLens exactly where you are.</p>
       <div class="qr-grid" id="qr-grid"></div>
     </div>
   </div>
 
-  <!-- AI Engine Settings Modal -->
+  <!-- Settings Modal -->
   <div id="modal-settings" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-head">
-        <h3>Vision & Audio Engine Settings</h3>
-        <button type="button" class="action-pill" onclick="closeModal('modal-settings')">Close</button>
-      </div>
+      <div class="modal-head"><h3>Photo &amp; Audio Reading Settings</h3><button type="button" class="btn" onclick="closeModal('modal-settings')">Close</button></div>
       <div class="field">
-        <label>Perception Mode</label>
+        <label>How should SiteLens read photos?</label>
         <select id="st-provider">
-          <option value="auto">Auto (Use VLM if key configured, else Offline OCR)</option>
-          <option value="local">Offline Local Only (Tesseract + jsQR, $0.00)</option>
-          <option value="gemini">Gemini 2.5 Flash (Best for angled/real photos & audio)</option>
-          <option value="openai">OpenAI gpt-4.1-mini Vision</option>
+          <option value="auto">Automatic (Use Cloud AI if key added, else Free Offline)</option>
+          <option value="local">Free Offline Mode (Works with zero internet)</option>
+          <option value="gemini">Google Gemini Flash (Best for angled/blurry real photos &amp; audio)</option>
+          <option value="openai">OpenAI Vision</option>
         </select>
       </div>
-      <div class="field"><label>Gemini API Key (optional, session memory only)</label><input type="text" id="st-gemini" placeholder="Leave blank to keep existing / stay offline" /></div>
-      <div class="field"><label>OpenAI API Key (optional, session memory only)</label><input type="text" id="st-openai" placeholder="Leave blank to keep existing / stay offline" /></div>
-      <div id="st-status" style="font-size:11.5px;color:var(--ink-2);margin-bottom:10px"></div>
-      <button type="button" class="run-btn" id="st-save">Save Engine Settings</button>
+      <div class="field"><label>Gemini API Key (optional)</label><input type="text" id="st-gemini" placeholder="Leave blank to stay offline" /></div>
+      <div class="field"><label>OpenAI API Key (optional)</label><input type="text" id="st-openai" placeholder="Leave blank to stay offline" /></div>
+      <div id="st-status" style="font-size:12.5px;color:var(--ink-2);margin-bottom:10px"></div>
+      <button type="button" class="btn-primary" id="st-save">Save Settings</button>
     </div>
   </div>
 
@@ -978,15 +706,18 @@
     let lastMatchZones = { expected: null, observed: null };
     let lastResult = null;
     let camStream = null;
+    let drawMode = false;
+    let pendingDrawnRect = null;
+    let dragStartPt = null;
 
-    const PRESET_META = {
-      'sc-go': ['PDU-3B · Valid', 'L3-ELEC · GO', '#059669'],
-      'sc-wrong-floor': ['CH-04 · Wrong Floor', 'L3 vs L4 · HOLD', '#dc2626'],
-      'sc-spec-rev': ['SWGR-M1 · Spec Drift', '400A vs 600A', '#dc2626'],
-      'sc-blur': ['Glared Capture', 'QC Escalation', '#d97706'],
-      'sc-delivery': ['PO-104 · Gate Check', 'Short + Damaged', '#2563eb'],
-      'sc-walk': ['Site Walk Audio', 'NEC + Spares', '#4f46e5'],
-      'sc-locate': ['Yard Lookahead', 'Weather Risk', '#0d9488'],
+    const FRIENDLY_EXAMPLES = {
+      'sc-go': ['Right Room (Pass)', '#059669'],
+      'sc-wrong-floor': ['Wrong Floor (Stop)', '#dc2626'],
+      'sc-spec-rev': ['Wrong Power Rating', '#dc2626'],
+      'sc-blur': ['Blurry Photo', '#d97706'],
+      'sc-delivery': ['Missing Delivery Items', '#2563eb'],
+      'sc-walk': ['Walk Note Conflicts', '#4f46e5'],
+      'sc-locate': ['Item Left Outside', '#0d9488'],
     };
 
     const ZONE_PALETTE = {
@@ -997,12 +728,23 @@
       gatehouse:       { fill: '#eff6ff', stroke: '#2563eb', badge: '#1d4ed8' },
     };
 
+    const SOURCE_NAMES = {
+      po: 'Purchase Order',
+      submittal: 'Approved Spec',
+      drawing: 'Floorplan / RFI',
+      schedule: 'Project Schedule',
+      inventory: 'Yard Log',
+      photo: 'Site Photo',
+      audio: 'Voice Note',
+      packing_slip: 'Packing Slip',
+    };
+
     async function loadProject() {
       const res = await fetch('/api/project');
       projectData = await res.json();
       const projSel = document.getElementById('project-select');
       projSel.innerHTML = (projectData.projects || [])
-        .map(p => `<option value="${p.dir}" ${p.dir === projectData.projectDir ? 'selected' : ''}>${p.projectId} · ${p.name}</option>`)
+        .map(p => `<option value="${p.dir}" ${p.dir === projectData.projectDir ? 'selected' : ''}>${p.name}</option>`)
         .join('');
 
       const zones = [];
@@ -1014,14 +756,14 @@
           .map(o => `<option value="${o.value}">${o.label}</option>`).join('');
       };
       populate('pl-zone', [
-        { value: '', label: 'Auto-detect from site QR sticker' },
-        ...zones.map(z => ({ value: z.zoneId, label: `${z.zoneId} — ${z.roomName} (${z.floor})` }))
+        { value: '', label: 'Auto-detect from room QR sticker' },
+        ...zones.map(z => ({ value: z.zoneId, label: `${z.roomName} (${z.zoneId})` }))
       ]);
-      populate('dc-zone', zones.map(z => ({ value: z.zoneId, label: `${z.zoneId} — ${z.roomName}` })));
+      populate('dc-zone', zones.map(z => ({ value: z.zoneId, label: `${z.roomName} (${z.zoneId})` })));
 
-      const mediaOpts = projectData.mediaFiles.map(f => ({ value: f, label: f }));
-      populate('pl-media', mediaOpts.length ? mediaOpts : [{ value: '', label: '(Upload or snap photo below)' }]);
-      populate('dl-slip', mediaOpts.length ? mediaOpts : [{ value: '', label: '(Upload slip or paste text below)' }]);
+      const mediaOpts = projectData.mediaFiles.map(f => ({ value: f, label: `Sample: ${f.replace(/_/g, ' ').replace(/\.png$/i, '')}` }));
+      populate('pl-media', mediaOpts.length ? mediaOpts : [{ value: '', label: 'Upload or take a photo above' }]);
+      populate('dl-slip', mediaOpts.length ? mediaOpts : [{ value: '', label: 'Upload a packing slip photo above' }]);
 
       if (mediaOpts.length) {
         updatePreview('pl-media', 'pl-preview');
@@ -1053,8 +795,8 @@
       const vbW = primarySheet.viewBoxWidth || 800;
       const vbH = primarySheet.viewBoxHeight || 315;
       svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
-      svg.style.height = hasBg ? `${Math.min(440, Math.max(255, Math.round((vbH / vbW) * 760)))}px` : '255px';
-      document.getElementById('btn-reset-fp').style.display = hasBg ? 'inline-block' : 'none';
+      svg.style.height = hasBg ? `${Math.min(440, Math.max(250, Math.round((vbH / vbW) * 760)))}px` : '250px';
+      document.getElementById('btn-reset-fp').style.display = hasBg ? 'inline-flex' : 'none';
 
       const items = [];
       if (hasBg) {
@@ -1072,35 +814,23 @@
           let fillOpacity = hasBg ? 0.28 : 1;
 
           if (selectedZone && z.zoneId === selectedZone) {
-            stroke = '#2563eb';
-            strokeW = 2.6;
-            if (hasBg) fillOpacity = 0.38;
+            stroke = '#2563eb'; strokeW = 2.6; if (hasBg) fillOpacity = 0.38;
           }
           if (expectedZone && z.zoneId === expectedZone) {
-            fill = '#ecfdf5';
-            stroke = '#059669';
-            strokeW = 2.8;
-            titleColor = '#047857';
-            if (hasBg) fillOpacity = 0.45;
+            fill = '#ecfdf5'; stroke = '#059669'; strokeW = 2.8; titleColor = '#047857'; if (hasBg) fillOpacity = 0.45;
           }
           if (observedZone && z.zoneId === observedZone && observedZone !== expectedZone) {
-            fill = '#fef2f2';
-            stroke = '#dc2626';
-            strokeW = 2.8;
-            titleColor = '#b91c1c';
-            if (hasBg) fillOpacity = 0.45;
+            fill = '#fef2f2'; stroke = '#dc2626'; strokeW = 2.8; titleColor = '#b91c1c'; if (hasBg) fillOpacity = 0.45;
           }
 
           items.push(`
             <g class="zone-group" data-zone="${z.zoneId}">
-              <rect class="zone-box" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"
+              <rect class="zone-box" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"
                 fill="${fill}" fill-opacity="${fillOpacity}" stroke="${stroke}" stroke-width="${strokeW}" />
-              ${hasBg ? `<rect x="${r.x + 6}" y="${r.y + 6}" width="${Math.max(76, Math.min(r.w - 12, z.zoneId.length * 8 + 18))}" height="20" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="${stroke}" stroke-width="1" />` : ''}
-              <text x="${r.x + 12}" y="${r.y + 20}" fill="${titleColor}" font-size="11.5" font-weight="700" font-family="monospace">${z.zoneId}</text>
-              ${!hasBg ? `<text x="${r.x + r.w - 12}" y="${r.y + 22}" text-anchor="end" fill="#64748b" font-size="9.5" font-family="monospace">${sheet.drawingId} · ${z.gridRef}</text>` : ''}
-              ${!hasBg ? `<text x="${r.x + 12}" y="${r.y + 42}" fill="#0f172a" font-size="11" font-weight="600">${z.roomName}</text>` : ''}
-              ${!hasBg ? `<text x="${r.x + 12}" y="${r.y + 59}" fill="#475569" font-size="10">${z.floor}</text>` : ''}
-              <text x="${r.x + 10}" y="${r.y + r.h - 10}" fill="${titleColor}" font-size="9.5" font-weight="700" font-family="monospace" paint-order="stroke" stroke="#ffffff" stroke-width="3">${z.expectedTags.join(' · ') || 'STAGING BAY'}</text>
+              ${hasBg ? `<rect x="${r.x + 6}" y="${r.y + 6}" width="${Math.max(82, Math.min(r.w - 12, z.roomName.length * 7 + 16))}" height="20" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="${stroke}" stroke-width="1" />` : ''}
+              <text x="${r.x + 12}" y="${r.y + 21}" fill="${titleColor}" font-size="11.5" font-weight="700">${z.roomName}</text>
+              ${!hasBg ? `<text x="${r.x + 12}" y="${r.y + 40}" fill="#475569" font-size="10.5">${z.floor} · ${z.zoneId}</text>` : ''}
+              <text x="${r.x + 12}" y="${r.y + r.h - 12}" fill="${titleColor}" font-size="10" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3">${z.expectedTags.join(' · ') || 'Storage Bay'}</text>
             </g>
           `);
         }
@@ -1118,13 +848,8 @@
         const c2 = findCenter(expectedZone);
         if (c1 && c2) {
           items.push(`
-            <defs>
-              <marker id="arrow-relocate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
-              </marker>
-            </defs>
-            <line x1="${c1.x}" y1="${c1.y}" x2="${c2.x}" y2="${c2.y}"
-              stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5,4" marker-end="url(#arrow-relocate)" />
+            <defs><marker id="arrow-relocate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" /></marker></defs>
+            <line x1="${c1.x}" y1="${c1.y}" x2="${c2.x}" y2="${c2.y}" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5,4" marker-end="url(#arrow-relocate)" />
           `);
         }
       }
@@ -1146,23 +871,17 @@
       container.innerHTML = '';
       const list = projectData.scenarios || [];
       if (!list.length) {
-        container.innerHTML = '<div style="grid-column:1/-1;font-size:11.5px;color:var(--ink-3)">Custom project active — upload photos or import CSVs to verify.</div>';
+        container.innerHTML = '<div class="helper" style="margin:0">New site ready — upload a photo or add files below.</div>';
         return;
       }
       for (const sc of list) {
-        const [title, sub, dotColor] = PRESET_META[sc.id] || [sc.title, sc.tool, '#2563eb'];
+        const [label, dotColor] = FRIENDLY_EXAMPLES[sc.id] || [sc.title, '#2563eb'];
         const btn = document.createElement('button');
-        btn.className = 'preset-btn';
+        btn.className = 'chip';
         btn.dataset.id = sc.id;
-        btn.innerHTML = `
-          <span class="preset-head">
-            <i class="preset-dot" style="background:${dotColor}"></i>
-            <span class="preset-title">${title}</span>
-          </span>
-          <span class="preset-sub">${sub}</span>
-        `;
+        btn.innerHTML = `<i class="dot" style="background:${dotColor}"></i><span>${label}</span>`;
         btn.onclick = () => {
-          document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+          document.querySelectorAll('.chip').forEach(b => b.classList.remove('selected'));
           btn.classList.add('selected');
           applyScenario(sc);
         };
@@ -1185,7 +904,7 @@
       switchTab(sc.tool);
       if (sc.tool === 'placement') {
         uploadedBase64 = null;
-        document.getElementById('upload-label').textContent = 'Upload site photo (JPG/PNG)...';
+        document.getElementById('upload-label').textContent = 'Upload Photo';
         document.getElementById('pl-zone').value = sc.params.declaredZoneId || '';
         document.getElementById('pl-media').value = sc.params.mediaFile || '';
         document.getElementById('pl-hint').value = sc.params.observedTextHint || '';
@@ -1211,205 +930,48 @@
       }
     }
 
-    function renderRecordsSummary(filterText = '') {
-      const b = projectData.bundle;
-      const q = filterText.trim().toLowerCase();
-      const rows = [];
-      for (const po of b.purchaseOrders) {
-        for (const l of po.lines) {
-          const lineStr = `${l.itemTag} ${po.poId} ${po.vendor} ${l.manufacturer} ${l.partNumber} ${l.targetZoneId} ${l.submittalId}`.toLowerCase();
-          if (q && !lineStr.includes(q)) continue;
-          rows.push(`<tr>
-            <td><code>${l.itemTag}</code></td>
-            <td><code>${po.poId}</code> · Line ${l.lineNumber}</td>
-            <td>${l.manufacturer} ${l.partNumber}</td>
-            <td><code>${l.targetZoneId}</code></td>
-            <td><code>${l.submittalId}</code></td>
-            <td>${l.quantityReceived}/${l.quantityOrdered} ${l.unit}</td>
-          </tr>`);
-        }
-      }
-      const invRows = (b.yardInventory || [])
-        .filter(r => !q || `${r.itemTag} ${r.partNumber} ${r.currentZoneId} ${r.bayCode}`.toLowerCase().includes(q))
-        .map(r => `<tr>
-          <td><code>${r.itemTag}</code></td>
-          <td><code>${r.currentZoneId}</code> · ${r.bayCode}</td>
-          <td>qty=${r.quantity} · ${r.condition}</td>
-          <td>${r.isIndoorOnly && !r.isWeatherProtected ? '<span style="color:var(--hold);font-weight:700">EXPOSED</span>' : '<span style="color:var(--go);font-weight:600">Protected</span>'}</td>
-        </tr>`);
-      const rfiRows = (b.openRfis || [])
-        .filter(r => !q || `${r.rfiId} ${r.subject} ${r.zoneId} ${r.relatedTags.join(' ')}`.toLowerCase().includes(q))
-        .map(r => `<tr>
-          <td><code>${r.rfiId}</code></td>
-          <td><code>${r.zoneId}</code></td>
-          <td>${r.subject}</td>
-          <td>
-            <span class="src-badge">${r.status}</span>
-            ${r.status === 'open' ? `<button type="button" class="action-pill success" style="padding:2px 7px;font-size:10.5px;margin-left:5px" onclick="resolveRfi('${r.rfiId}')">Close RFI</button>` : ''}
-          </td>
-        </tr>`);
-
-      document.getElementById('records-view').innerHTML = `
-        <div class="section-label">Purchase Order Lines</div>
-        <table class="data-table" style="margin-bottom:12px">
-          <thead><tr><th>Tag</th><th>PO</th><th>Model / Part</th><th>Target Zone</th><th>Submittal</th><th>Received</th></tr></thead>
-          <tbody>${rows.join('') || '<tr><td colspan="6" style="color:var(--ink-3)">No matching PO lines.</td></tr>'}</tbody>
-        </table>
-        <div class="section-label">Yard & Site Inventory</div>
-        <table class="data-table" style="margin-bottom:12px">
-          <thead><tr><th>Tag</th><th>Zone / Bay</th><th>Qty & Condition</th><th>Protection</th></tr></thead>
-          <tbody>${invRows.join('') || '<tr><td colspan="4" style="color:var(--ink-3)">No matching yard items.</td></tr>'}</tbody>
-        </table>
-        <div class="section-label">Open RFIs</div>
-        <table class="data-table">
-          <thead><tr><th>RFI</th><th>Zone</th><th>Subject</th><th>Status</th></tr></thead>
-          <tbody>${rfiRows.join('') || '<tr><td colspan="4" style="color:var(--ink-3)">No matching RFIs.</td></tr>'}</tbody>
-        </table>
-      `;
+    function friendlyVerdict(data) {
+      if (data.status === 'verified_go') return ['go', 'Good to Install', 'Right equipment, right room, and matches approved specs.'];
+      if (data.status === 'hold_mismatch') return ['hold', 'Stop — Do Not Install', 'Found a mismatch that needs to be fixed before bolting down.'];
+      if (data.decision === 'RECAPTURE_OR_ESCALATE') return ['warn', 'Photo Unclear — Please Retake', data.humanHandoffReason || 'Could not read the label clearly enough to be sure.'];
+      if (data.status === 'accepted') return ['go', 'Delivery Looks Good', 'All items match the purchase order. Safe to sign and unload.'];
+      if (data.status === 'discrepancy_hold') return ['hold', 'Hold Delivery at Gate', 'Missing items or damage found. Do not sign a clean receipt.'];
+      if (data.status === 'conflicts_detected') return ['hold', 'Conflicts Found in Walk Notes', 'Review these safety or schedule issues with an engineer before changing work.'];
+      if (data.status === 'ready_for_approval') return ['warn', 'Ready for Sign-Off', 'Notes captured cleanly — review and approve below.'];
+      if (data.status === 'located') return ['go', 'All Materials Stored Safely', 'Everything found with no weather or schedule risks.'];
+      if (data.status === 'risks_flagged') return ['warn', 'Storage Action Needed', 'Some items need to be moved indoors or staged for upcoming work.'];
+      return ['warn', 'Needs Human Check', data.humanHandoffReason || 'Could not match automatically — please check manually.'];
     }
 
     function pct(n) { return Math.round((n || 0) * 100); }
 
-    async function exportCurrentReport() {
-      if (!lastResult) return;
-      const res = await fetch('/api/export-report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(lastResult)
-      });
-      const rpt = await res.json();
-      const blob = new Blob([rpt.markdown], { type: 'text/markdown;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = rpt.filename;
-      a.click();
-      document.getElementById('action-feedback').textContent = `Saved & downloaded ${rpt.filename}`;
-    }
-
-    async function raiseFieldRfi() {
-      if (!lastResult) return;
-      const zone = lastResult.matchedItem?.observedZoneId || lastResult.matchedItem?.expectedZoneId || document.getElementById('dc-zone').value || 'L3-ELEC';
-      const tags = lastResult.matchedItem?.itemTag ? [lastResult.matchedItem.itemTag] : [];
-      const summary = (lastResult.discrepancies || []).map(d => d.summary).join(' | ') || 'Field verification hold';
-      const res = await fetch('/api/commit-action', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'create_field_rfi',
-          subject: `${lastResult.decision || lastResult.status}: ${tags.join(', ') || zone}`,
-          zoneId: zone,
-          relatedTags: tags,
-          details: summary,
-          approvedByRole: 'SUPT-01'
-        })
-      });
-      const out = await res.json();
-      document.getElementById('action-feedback').textContent = out.summary;
-      await loadProject();
-    }
-
-    async function relocateIndoor(itemTag) {
-      const res = await fetch('/api/commit-action', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'relocate_yard_material',
-          itemTag,
-          newZoneId: 'YARD-INDOOR-A1',
-          newBayCode: 'BAY-A1-01',
-          isWeatherProtected: true,
-          approvedByRole: 'YARD-LEAD-01'
-        })
-      });
-      const out = await res.json();
-      await loadProject();
-      await runLocate();
-      const fb = document.getElementById('action-feedback');
-      if (fb) fb.textContent = out.summary;
-    }
-
-    async function commitAcceptedDelivery() {
-      if (!lastResult || !lastResult.poId) return;
-      const lines = (lastResult.reconciledLines || [])
-        .filter(l => l.quantityShippedNow > 0 && l.status !== 'unordered_item')
-        .map(l => ({
-          itemTag: l.itemTag,
-          quantityAccepted: l.quantityShippedNow,
-          zoneId: l.recommendedStagingBay.includes('YARD-INDOOR') ? 'YARD-INDOOR-A1' : 'YARD-OUTDOOR-B1',
-          bayCode: 'BAY-RECV-01'
-        }));
-      if (lines.length === 0) return;
-      const res = await fetch('/api/commit-action', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'receive_delivery_lines',
-          poId: lastResult.poId,
-          lines,
-          approvedByRole: 'GATE-LEAD-01'
-        })
-      });
-      const out = await res.json();
-      document.getElementById('action-feedback').textContent = out.summary;
-      await loadProject();
-    }
-
     function renderResult(data) {
       lastResult = data;
       document.getElementById('raw-json').textContent = JSON.stringify(data, null, 2);
+      if (data.telemetry) {
+        document.getElementById('telemetry-strip').textContent =
+          `Engine: ${data.telemetry.mode} · Model: ${data.telemetry.visionModel} · Speed: ${data.telemetry.latencyMs}ms · Cost: $${data.telemetry.estimatedCostUsd.toFixed(4)}`;
+      }
 
       if (data.extractedEvidence?.imageQuality) {
         const q = data.extractedEvidence.imageQuality;
-        document.getElementById('pl-frame-meta').innerHTML =
-          `<span>${q.width}x${q.height} · BlurVar ${q.blurVariance}</span><span style="color:${q.passed ? 'var(--go)' : 'var(--hold)'}">QC ${q.passed ? 'PASS' : 'FAIL'} (${pct(q.qualityScore)}%)</span>`;
+        const pill = document.getElementById('pl-frame-meta');
+        pill.textContent = q.passed ? 'Photo looks clear' : 'Photo too blurry / glared';
+        pill.style.color = q.passed ? 'var(--go)' : 'var(--hold)';
       }
 
-      const statusLabel = data.decision || data.gateDecision || data.status;
-      const cls =
-        data.status === 'verified_go' || data.status === 'accepted' || data.status === 'located'
-          ? 'go'
-          : data.status === 'hold_mismatch' || data.status === 'discrepancy_hold' || data.status === 'conflicts_detected'
-            ? 'hold'
-            : 'warn';
-
-      if (data.telemetry) {
-        document.getElementById('telemetry-strip').innerHTML = `
-          <div class="metric"><span class="metric-k">Mode</span><span class="metric-v">${data.telemetry.mode}</span></div>
-          <div class="metric"><span class="metric-k">Latency</span><span class="metric-v">${data.telemetry.latencyMs} ms</span></div>
-          <div class="metric"><span class="metric-k">Est. Cost</span><span class="metric-v">$${data.telemetry.estimatedCostUsd.toFixed(4)}</span></div>
-        `;
-      }
-
+      const [cls, title, subtitle] = friendlyVerdict(data);
       const c = data.confidence || {};
-      const itemMeta = data.matchedItem
-        ? `<div class="metrics-strip">
-            <div class="metric"><span class="metric-k">Matched Tag</span><span class="metric-v">${data.matchedItem.itemTag}</span></div>
-            <div class="metric"><span class="metric-k">Expected Zone</span><span class="metric-v">${data.matchedItem.expectedZoneId || '—'}</span></div>
-            <div class="metric"><span class="metric-k">Observed Zone</span><span class="metric-v">${data.matchedItem.observedZoneId || '—'}</span></div>
-            <div class="metric"><span class="metric-k">Human Review</span><span class="metric-v">${data.requiresHumanReview || data.requiresHumanApproval ? 'REQUIRED' : 'AUTO-CLEARED'}</span></div>
-          </div>`
-        : `<div class="metrics-strip">
-            <div class="metric"><span class="metric-k">Human Review</span><span class="metric-v">${data.requiresHumanReview || data.requiresHumanApproval ? 'REQUIRED' : 'NO'}</span></div>
-            ${data.poId ? `<div class="metric"><span class="metric-k">PO</span><span class="metric-v">${data.poId}</span></div>` : ''}
-            ${data.driverId ? `<div class="metric"><span class="metric-k">Carrier</span><span class="metric-v">${data.driverId}</span></div>` : ''}
-          </div>`;
-
       const discrepancies = data.discrepancies || [];
       const actions = data.nextActions || (data.amberPayload?.items || []).map(i => i.proposedAction);
 
-      const findingsHtml = discrepancies.length > 0
-        ? discrepancies.map(d => `
-            <div class="finding ${d.severity}">
-              <div class="finding-code">${d.code} · ${d.severity.toUpperCase()}</div>
-              <div class="finding-text">${d.summary}</div>
-              ${d.expected || d.observed ? `<div class="finding-diff">${d.expected ? `<span>Expected: <strong>${d.expected}</strong></span>` : ''}${d.observed ? `<span>Observed: <strong>${d.observed}</strong></span>` : ''}</div>` : ''}
-            </div>
-          `).join('')
-        : `<div class="finding ok"><div class="finding-code">ALL CHECKS PASSED</div><div class="finding-text">Physical site evidence matches project PO, submittal, drawing zone, and schedule prerequisites.</div></div>`;
+      const findingsHtml = discrepancies.length
+        ? discrepancies.map(d => `<div class="issue-card ${d.severity}"><strong>${d.severity === 'critical' ? 'Problem:' : 'Heads up:'}</strong> ${d.summary}</div>`).join('')
+        : `<div class="issue-card ok"><strong>Everything checks out:</strong> No mismatches or schedule conflicts found.</div>`;
 
       const actionsHtml = actions.map((a, idx) => `
-        <div class="action-item">
-          <span class="action-bullet">${idx + 1}</span>
+        <div class="step-row">
+          <span class="step-badge" style="margin:0;flex-shrink:0">${idx + 1}</span>
           <span>${a}</span>
         </div>
       `).join('');
@@ -1419,43 +981,32 @@
       const canPostReceipt = data.tool === 'verify_delivery_receipt' && data.poId && (data.reconciledLines || []).some(l => l.quantityShippedNow > 0 && l.status !== 'unordered_item');
 
       document.getElementById('verdict-panel').innerHTML = `
-        <div class="verdict-top">
-          <span class="stamp ${cls}">${statusLabel}</span>
-          ${itemMeta}
-        </div>
-        <div class="action-bar">
-          <button type="button" class="action-pill" onclick="exportCurrentReport()">Export Report (.md)</button>
-          ${canRaiseRfi ? `<button type="button" class="action-pill danger" onclick="raiseFieldRfi()">Raise Tracked Field RFI</button>` : ''}
-          ${canPostReceipt ? `<button type="button" class="action-pill success" onclick="commitAcceptedDelivery()">Post Shipped Qty to PO & Yard</button>` : ''}
-          ${weatherHit ? `<button type="button" class="action-pill amber" onclick="relocateIndoor('${weatherHit.itemTag}')">Move ${weatherHit.itemTag} Indoors (YARD-INDOOR-A1)</button>` : ''}
-          <span id="action-feedback" style="font-size:11.5px;color:var(--go);font-family:var(--mono)"></span>
-        </div>
-        <div class="conf-grid">
-          <div class="conf-cell">
-            <div class="conf-head"><span>Overall Confidence</span><strong>${pct(c.overall)}%</strong></div>
-            <div class="meter"><i style="width:${pct(c.overall)}%;background:#2563eb"></i></div>
-          </div>
-          <div class="conf-cell">
-            <div class="conf-head"><span>Perception QC</span><strong>${pct(c.perceptionQuality)}%</strong></div>
-            <div class="meter"><i style="width:${pct(c.perceptionQuality)}%;background:#0d9488"></i></div>
-          </div>
-          <div class="conf-cell">
-            <div class="conf-head"><span>Entity Match</span><strong>${pct(c.entityMatchScore)}%</strong></div>
-            <div class="meter"><i style="width:${pct(c.entityMatchScore)}%;background:#6366f1"></i></div>
-          </div>
-          <div class="conf-cell">
-            <div class="conf-head"><span>Spec Coverage</span><strong>${pct(c.specCompleteness)}%</strong></div>
-            <div class="meter"><i style="width:${pct(c.specCompleteness)}%;background:#d97706"></i></div>
-          </div>
-        </div>
-        ${data.humanHandoffReason ? `<div class="finding warning" style="margin:0"><div class="finding-code">HUMAN HANDOFF REASON</div><div class="finding-text">${data.humanHandoffReason}</div></div>` : ''}
-        <div class="findings-cols">
+        <div class="verdict-banner ${cls}">
           <div>
-            <div class="section-label">Discrepancies & Checks</div>
+            <h2 class="verdict-title">${title}</h2>
+            <p class="verdict-sub">${subtitle}</p>
+          </div>
+          <div class="sure-pill">
+            <span class="sure-num">${pct(c.overall)}% Sure</span>
+            <span class="sure-lbl">${data.matchedItem ? `Item: ${data.matchedItem.itemTag}` : 'Confidence'}</span>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:14px;align-items:center">
+          <button type="button" class="btn" onclick="exportCurrentReport()">Download Report</button>
+          ${canRaiseRfi ? `<button type="button" class="btn soft-red" onclick="raiseFieldRfi()">Create Issue (RFI)</button>` : ''}
+          ${canPostReceipt ? `<button type="button" class="btn soft-green" onclick="commitAcceptedDelivery()">Save Received Items</button>` : ''}
+          ${weatherHit ? `<button type="button" class="btn soft-amber" onclick="relocateIndoor('${weatherHit.itemTag}')">Move ${weatherHit.itemTag} Indoors</button>` : ''}
+          <span id="action-feedback" style="font-size:12.5px;font-weight:600;color:var(--go)"></span>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="step-title">What We Found</div>
             ${findingsHtml}
           </div>
           <div>
-            <div class="section-label">Field & Amber Next Actions</div>
+            <div class="step-title">What To Do Next</div>
             ${actionsHtml}
           </div>
         </div>
@@ -1472,15 +1023,142 @@
       document.getElementById('citations-body').innerHTML = cites.length
         ? cites.map(ct => `
             <tr>
-              <td><span class="src-badge">${ct.sourceType}</span></td>
-              <td><code>${ct.document}</code></td>
-              <td><code>${ct.locator}</code></td>
+              <td><span class="tag-pill">${SOURCE_NAMES[ct.sourceType] || ct.sourceType}</span></td>
+              <td><strong>${ct.document}</strong></td>
+              <td>${ct.locator}</td>
               <td>${ct.snippet || '—'}</td>
             </tr>
           `).join('')
-        : '<tr><td colspan="4" style="color:var(--ink-3)">No citations emitted.</td></tr>';
+        : '<tr><td colspan="4" style="color:var(--ink-3)">No references for this check.</td></tr>';
 
       refreshAudits();
+    }
+
+    function renderRecordsSummary(filterText = '') {
+      const b = projectData.bundle;
+      const q = filterText.trim().toLowerCase();
+      const rows = [];
+      for (const po of b.purchaseOrders) {
+        for (const l of po.lines) {
+          const lineStr = `${l.itemTag} ${po.poId} ${po.vendor} ${l.manufacturer} ${l.partNumber} ${l.targetZoneId}`.toLowerCase();
+          if (q && !lineStr.includes(q)) continue;
+          rows.push(`<tr>
+            <td><strong>${l.itemTag}</strong></td>
+            <td>${po.poId}</td>
+            <td>${l.manufacturer} ${l.partNumber}</td>
+            <td>${l.targetZoneId}</td>
+            <td>${l.quantityReceived} of ${l.quantityOrdered} ${l.unit}</td>
+          </tr>`);
+        }
+      }
+      const invRows = (b.yardInventory || [])
+        .filter(r => !q || `${r.itemTag} ${r.partNumber} ${r.currentZoneId} ${r.bayCode}`.toLowerCase().includes(q))
+        .map(r => `<tr>
+          <td><strong>${r.itemTag}</strong></td>
+          <td>${r.currentZoneId} (${r.bayCode})</td>
+          <td>${r.quantity} (${r.condition})</td>
+          <td>${r.isIndoorOnly && !r.isWeatherProtected ? '<span style="color:var(--hold);font-weight:700">Left Outside!</span>' : '<span style="color:var(--go);font-weight:600">Safe / Covered</span>'}</td>
+        </tr>`);
+      const rfiRows = (b.openRfis || [])
+        .filter(r => !q || `${r.rfiId} ${r.subject} ${r.zoneId}`.toLowerCase().includes(q))
+        .map(r => `<tr>
+          <td><strong>${r.rfiId}</strong></td>
+          <td>${r.zoneId}</td>
+          <td>${r.subject}</td>
+          <td>
+            <span class="tag-pill">${r.status}</span>
+            ${r.status === 'open' ? `<button type="button" class="btn soft-green" style="padding:3px 9px;font-size:11.5px;margin-left:6px" onclick="resolveRfi('${r.rfiId}')">Mark Resolved</button>` : ''}
+          </td>
+        </tr>`);
+
+      document.getElementById('records-view').innerHTML = `
+        <div class="step-title">Equipment Orders</div>
+        <table class="clean-table" style="margin-bottom:14px">
+          <thead><tr><th>Item</th><th>Order #</th><th>Model</th><th>Assigned Room</th><th>Received</th></tr></thead>
+          <tbody>${rows.join('') || '<tr><td colspan="5" style="color:var(--ink-3)">No matching orders.</td></tr>'}</tbody>
+        </table>
+        <div class="step-title">Stored Materials</div>
+        <table class="clean-table" style="margin-bottom:14px">
+          <thead><tr><th>Item</th><th>Current Location</th><th>Quantity</th><th>Condition</th></tr></thead>
+          <tbody>${invRows.join('') || '<tr><td colspan="4" style="color:var(--ink-3)">No matching stored items.</td></tr>'}</tbody>
+        </table>
+        <div class="step-title">Open Site Issues</div>
+        <table class="clean-table">
+          <thead><tr><th>Issue #</th><th>Room</th><th>Description</th><th>Status</th></tr></thead>
+          <tbody>${rfiRows.join('') || '<tr><td colspan="4" style="color:var(--ink-3)">No open issues.</td></tr>'}</tbody>
+        </table>
+      `;
+    }
+
+    async function exportCurrentReport() {
+      if (!lastResult) return;
+      const res = await fetch('/api/export-report', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lastResult)
+      });
+      const rpt = await res.json();
+      const blob = new Blob([rpt.markdown], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = rpt.filename;
+      a.click();
+      document.getElementById('action-feedback').textContent = `Downloaded ${rpt.filename}`;
+    }
+
+    async function raiseFieldRfi() {
+      if (!lastResult) return;
+      const zone = lastResult.matchedItem?.observedZoneId || lastResult.matchedItem?.expectedZoneId || document.getElementById('dc-zone').value || 'L3-ELEC';
+      const tags = lastResult.matchedItem?.itemTag ? [lastResult.matchedItem.itemTag] : [];
+      const summary = (lastResult.discrepancies || []).map(d => d.summary).join(' | ') || 'Field check issue';
+      const res = await fetch('/api/commit-action', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create_field_rfi',
+          subject: `${tags.join(', ') || zone}: Issue flagged on site`,
+          zoneId: zone, relatedTags: tags, details: summary, approvedByRole: 'SUPT-01'
+        })
+      });
+      const out = await res.json();
+      document.getElementById('action-feedback').textContent = `Created issue ${out.createdId}`;
+      await loadProject();
+    }
+
+    async function relocateIndoor(itemTag) {
+      await fetch('/api/commit-action', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'relocate_yard_material', itemTag,
+          newZoneId: 'YARD-INDOOR-A1', newBayCode: 'BAY-A1-01',
+          isWeatherProtected: true, approvedByRole: 'YARD-LEAD-01'
+        })
+      });
+      await loadProject();
+      await runLocate();
+    }
+
+    async function commitAcceptedDelivery() {
+      if (!lastResult || !lastResult.poId) return;
+      const lines = (lastResult.reconciledLines || [])
+        .filter(l => l.quantityShippedNow > 0 && l.status !== 'unordered_item')
+        .map(l => ({
+          itemTag: l.itemTag, quantityAccepted: l.quantityShippedNow,
+          zoneId: l.recommendedStagingBay.includes('YARD-INDOOR') ? 'YARD-INDOOR-A1' : 'YARD-OUTDOOR-B1',
+          bayCode: 'BAY-RECV-01'
+        }));
+      if (!lines.length) return;
+      await fetch('/api/commit-action', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'receive_delivery_lines', poId: lastResult.poId, lines, approvedByRole: 'GATE-LEAD-01' })
+      });
+      document.getElementById('action-feedback').textContent = `Saved received items for ${lastResult.poId}`;
+      await loadProject();
+    }
+
+    async function resolveRfi(rfiId) {
+      await fetch('/api/commit-action', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'resolve_rfi', rfiId, resolutionStatus: 'closed', approvedByRole: 'SUPT-01' })
+      });
+      await loadProject();
     }
 
     async function refreshAudits() {
@@ -1491,12 +1169,18 @@
 
     function renderAudits(audits) {
       document.getElementById('audit-count').textContent = String(audits.length);
+      const TOOL_LABELS = {
+        verify_site_placement: 'Equipment Check',
+        verify_delivery_receipt: 'Delivery Check',
+        capture_field_decision: 'Walk Note',
+        locate_site_material: 'Material Search',
+        commit_site_action: 'Site Update',
+      };
       document.getElementById('audit-body').innerHTML = audits.slice(0, 15).map(a => `
         <tr>
-          <td><code>${a.auditId}</code></td>
-          <td><code>${a.tool}</code></td>
-          <td>${a.status}</td>
-          <td><code>${pct(a.confidence)}%</code></td>
+          <td><strong>${TOOL_LABELS[a.tool] || a.tool}</strong></td>
+          <td>${a.status.replace(/_/g, ' ')}</td>
+          <td>${pct(a.confidence)}%</td>
           <td>${a.summary}</td>
         </tr>
       `).join('');
@@ -1506,15 +1190,12 @@
       const btn = document.getElementById(btnId);
       const orig = btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Running verification...';
+      btn.textContent = 'Checking...';
       try {
         const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
         });
-        const data = await res.json();
-        renderResult(data);
+        renderResult(await res.json());
       } finally {
         btn.disabled = false;
         btn.textContent = orig;
@@ -1552,9 +1233,7 @@
       }, 'run-locate');
     }
 
-    document.querySelectorAll('#tool-tabs .nav-btn').forEach(btn => {
-      btn.onclick = () => switchTab(btn.dataset.tool);
-    });
+    document.querySelectorAll('#tool-tabs .nav-btn').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tool); });
     document.querySelectorAll('#inspector-tabs .subtab').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('#inspector-tabs .subtab').forEach(b => b.classList.remove('active'));
@@ -1570,15 +1249,11 @@
         reader.onerror = reject;
         reader.onload = () => {
           const dataUrl = reader.result;
-          if (file.type === 'image/png' || file.type === 'image/jpeg') {
-            resolve(dataUrl);
-            return;
-          }
+          if (file.type === 'image/png' || file.type === 'image/jpeg') return resolve(dataUrl);
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            canvas.width = img.width;
-            canvas.height = img.height;
+            canvas.width = img.width; canvas.height = img.height;
             canvas.getContext('2d').drawImage(img, 0, 0);
             resolve(canvas.toDataURL('image/png'));
           };
@@ -1592,29 +1267,27 @@
     document.getElementById('pl-zone').onchange = () => renderFloorplan(lastMatchZones.expected, lastMatchZones.observed);
     document.getElementById('pl-media').onchange = () => {
       uploadedBase64 = null;
-      document.getElementById('upload-label').textContent = 'Upload site photo (JPG/PNG)...';
+      document.getElementById('upload-label').textContent = 'Upload Photo';
       updatePreview('pl-media', 'pl-preview');
     };
     document.getElementById('dl-slip').onchange = () => {
       uploadedSlipBase64 = null;
-      document.getElementById('dl-upload-label').textContent = 'Upload packing slip photo (JPG/PNG)...';
+      document.getElementById('dl-upload-label').textContent = 'Upload Slip Photo';
       updatePreview('dl-slip', 'dl-preview');
     };
     document.getElementById('pl-upload').onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       document.getElementById('upload-label').textContent = file.name;
-      const dataUrl = await normalizeImageFileToDataUrl(file);
-      uploadedBase64 = dataUrl;
-      document.getElementById('pl-preview').src = dataUrl;
+      uploadedBase64 = await normalizeImageFileToDataUrl(file);
+      document.getElementById('pl-preview').src = uploadedBase64;
     };
     document.getElementById('dl-upload').onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       document.getElementById('dl-upload-label').textContent = file.name;
-      const dataUrl = await normalizeImageFileToDataUrl(file);
-      uploadedSlipBase64 = dataUrl;
-      document.getElementById('dl-preview').src = dataUrl;
+      uploadedSlipBase64 = await normalizeImageFileToDataUrl(file);
+      document.getElementById('dl-preview').src = uploadedSlipBase64;
     };
 
     document.getElementById('cam-toggle').onclick = async () => {
@@ -1623,194 +1296,87 @@
       const snapBtn = document.getElementById('cam-snap');
       const toggleBtn = document.getElementById('cam-toggle');
       if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
-        video.style.display = 'none';
-        snapBtn.style.display = 'none';
-        img.style.display = 'block';
-        toggleBtn.textContent = 'Use Camera';
-        return;
+        camStream.getTracks().forEach(t => t.stop()); camStream = null;
+        video.style.display = 'none'; snapBtn.style.display = 'none'; img.style.display = 'block';
+        toggleBtn.textContent = 'Use Camera'; return;
       }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        alert('Camera API not available in this browser context.');
-        return;
-      }
+      if (!navigator.mediaDevices?.getUserMedia) return alert('Camera is not available in this browser.');
       try {
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        video.srcObject = camStream;
-        video.style.display = 'block';
-        img.style.display = 'none';
-        snapBtn.style.display = 'flex';
-        toggleBtn.textContent = 'Stop Cam';
-      } catch (err) {
-        alert('Camera permission denied or unavailable: ' + err.message);
-      }
+        video.srcObject = camStream; video.style.display = 'block'; img.style.display = 'none';
+        snapBtn.style.display = 'block'; toggleBtn.textContent = 'Cancel Camera';
+      } catch (err) { alert('Could not open camera: ' + err.message); }
     };
-
     document.getElementById('cam-snap').onclick = () => {
       const video = document.getElementById('cam-video');
       const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth || 1280;
-      canvas.height = video.videoHeight || 720;
+      canvas.width = video.videoWidth || 1280; canvas.height = video.videoHeight || 720;
       canvas.getContext('2d').drawImage(video, 0, 0);
       uploadedBase64 = canvas.toDataURL('image/png');
       document.getElementById('pl-preview').src = uploadedBase64;
-      document.getElementById('upload-label').textContent = 'camera_snapshot.png';
+      document.getElementById('upload-label').textContent = 'Camera photo';
       document.getElementById('cam-toggle').click();
     };
 
     document.getElementById('mic-btn').onclick = () => {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert('SpeechRecognition is not supported in this browser; type or paste transcript lines instead.');
-        return;
-      }
+      if (!SpeechRec) return alert('Voice dictation is not supported in this browser; please type your note below.');
       const btn = document.getElementById('mic-btn');
       const rec = new SpeechRec();
-      rec.lang = 'en-US';
-      rec.interimResults = false;
-      btn.textContent = 'Listening...';
+      rec.lang = 'en-US'; btn.textContent = 'Listening...';
       rec.onresult = (ev) => {
         const text = ev.results?.[0]?.[0]?.transcript || '';
         const box = document.getElementById('dc-transcript');
         const ts = new Date().toISOString().slice(14, 19);
         box.value = (box.value ? box.value + '\n' : '') + `[${ts}] SUPT-01: ${text}`;
       };
-      rec.onend = () => { btn.textContent = 'Dictate Note'; };
+      rec.onend = () => { btn.textContent = 'Speak Note'; };
       rec.start();
     };
-
-    document.getElementById('rec-search').oninput = (e) => {
-      renderRecordsSummary(e.target.value);
-    };
-    async function handleCsvUpload(file, kind) {
-      if (!file) return;
-      const csvText = await file.text();
-      const res = await fetch('/api/import-csv', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind, csvText })
-      });
-      const out = await res.json();
-      const fb = document.getElementById('csv-feedback');
-      if (!res.ok) {
-        fb.style.color = 'var(--hold)';
-        fb.textContent = out.error || 'CSV import failed';
-        return;
-      }
-      fb.style.color = 'var(--go)';
-      fb.textContent = `Imported ${out.imported} ${kind === 'schedule' ? 'schedule task(s)' : kind === 'submittals' ? 'submittal(s)' : 'PO(s)'} from ${file.name}.`;
-      await loadProject();
-    }
-    async function resolveRfi(rfiId) {
-      await fetch('/api/commit-action', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'resolve_rfi',
-          rfiId,
-          resolutionStatus: 'closed',
-          resolutionNote: 'Verified and closed by Site Superintendent',
-          approvedByRole: 'SUPT-01'
-        })
-      });
-      await loadProject();
-    }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    document.getElementById('project-select').onchange = async (e) => {
-      await fetch('/api/projects/select', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dir: e.target.value })
-      });
-      uploadedBase64 = null;
-      uploadedSlipBase64 = null;
-      await loadProject();
-    };
-
-    document.getElementById('btn-new-proj').onclick = () => openModal('modal-project');
-    document.getElementById('np-submit').onclick = async () => {
-      const name = document.getElementById('np-name').value.trim();
-      if (!name) return alert('Enter a project name.');
-      const res = await fetch('/api/projects', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          projectId: document.getElementById('np-id').value.trim() || undefined,
-          location: document.getElementById('np-loc').value.trim() || undefined
-        })
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        return alert(err.error || 'Could not create project');
-      }
-      closeModal('modal-project');
-      await loadProject();
-    };
-
-    let drawMode = false;
-    let pendingDrawnRect = null;
-    let dragStartPt = null;
-
     function clientToSvgPoint(svg, clientX, clientY) {
-      const pt = svg.createSVGPoint();
-      pt.x = clientX;
-      pt.y = clientY;
+      const pt = svg.createSVGPoint(); pt.x = clientX; pt.y = clientY;
       const ctm = svg.getScreenCTM();
       return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
     }
-
     function setDrawMode(enabled) {
       drawMode = enabled;
       const btn = document.getElementById('btn-draw-zone');
       const svg = document.getElementById('floorplan-svg');
-      btn.style.background = enabled ? 'var(--cobalt)' : '';
+      btn.style.background = enabled ? 'var(--blue)' : '';
       btn.style.color = enabled ? '#fff' : '';
-      btn.style.borderColor = enabled ? 'var(--cobalt)' : '';
-      btn.textContent = enabled ? 'Drawing... (Drag on Map)' : 'Draw Zone on Map';
+      btn.textContent = enabled ? 'Drag on Map...' : 'Mark Room on Map';
       svg.style.cursor = enabled ? 'crosshair' : 'default';
+      document.getElementById('map-hint').textContent = enabled
+        ? 'Click and drag a box over the room you want to mark.'
+        : 'Click any room to select it, or upload your own building blueprint.';
     }
-
     document.getElementById('btn-draw-zone').onclick = () => setDrawMode(!drawMode);
-
     const fpSvg = document.getElementById('floorplan-svg');
     fpSvg.addEventListener('pointerdown', (e) => {
       if (!drawMode) return;
       dragStartPt = clientToSvgPoint(fpSvg, e.clientX, e.clientY);
-      const old = document.getElementById('drag-preview-rect');
-      if (old) old.remove();
+      const old = document.getElementById('drag-preview-rect'); if (old) old.remove();
       const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
       rect.setAttribute('id', 'drag-preview-rect');
-      rect.setAttribute('x', String(dragStartPt.x));
-      rect.setAttribute('y', String(dragStartPt.y));
-      rect.setAttribute('width', '1');
-      rect.setAttribute('height', '1');
-      rect.setAttribute('fill', 'rgba(37, 99, 235, 0.18)');
-      rect.setAttribute('stroke', '#2563eb');
-      rect.setAttribute('stroke-width', '2');
-      rect.setAttribute('stroke-dasharray', '5,3');
+      rect.setAttribute('x', String(dragStartPt.x)); rect.setAttribute('y', String(dragStartPt.y));
+      rect.setAttribute('width', '1'); rect.setAttribute('height', '1');
+      rect.setAttribute('fill', 'rgba(37, 99, 235, 0.18)'); rect.setAttribute('stroke', '#2563eb');
+      rect.setAttribute('stroke-width', '2'); rect.setAttribute('stroke-dasharray', '5,3');
       fpSvg.appendChild(rect);
     });
-
     fpSvg.addEventListener('pointermove', (e) => {
       if (!drawMode || !dragStartPt) return;
       const curr = clientToSvgPoint(fpSvg, e.clientX, e.clientY);
-      const rect = document.getElementById('drag-preview-rect');
-      if (!rect) return;
-      const x = Math.min(dragStartPt.x, curr.x);
-      const y = Math.min(dragStartPt.y, curr.y);
-      const w = Math.abs(curr.x - dragStartPt.x);
-      const h = Math.abs(curr.y - dragStartPt.y);
-      rect.setAttribute('x', String(x));
-      rect.setAttribute('y', String(y));
-      rect.setAttribute('width', String(w));
-      rect.setAttribute('height', String(h));
+      const rect = document.getElementById('drag-preview-rect'); if (!rect) return;
+      rect.setAttribute('x', String(Math.min(dragStartPt.x, curr.x)));
+      rect.setAttribute('y', String(Math.min(dragStartPt.y, curr.y)));
+      rect.setAttribute('width', String(Math.abs(curr.x - dragStartPt.x)));
+      rect.setAttribute('height', String(Math.abs(curr.y - dragStartPt.y)));
     });
-
     fpSvg.addEventListener('pointerup', (e) => {
       if (!drawMode || !dragStartPt) return;
       const curr = clientToSvgPoint(fpSvg, e.clientX, e.clientY);
@@ -1819,12 +1385,10 @@
       const w = Math.round(Math.abs(curr.x - dragStartPt.x));
       const h = Math.round(Math.abs(curr.y - dragStartPt.y));
       dragStartPt = null;
-      const old = document.getElementById('drag-preview-rect');
-      if (old) old.remove();
+      const old = document.getElementById('drag-preview-rect'); if (old) old.remove();
       if (w >= 20 && h >= 20) {
-        pendingDrawnRect = { x, y, w, h };
-        setDrawMode(false);
-        document.getElementById('nz-rect-info').textContent = `Mapped on blueprint: (${x}, ${y}) · ${w}×${h}`;
+        pendingDrawnRect = { x, y, w, h }; setDrawMode(false);
+        document.getElementById('nz-rect-info').textContent = `Room box marked on map (${w}x${h})`;
         openModal('modal-zone');
       }
     });
@@ -1832,165 +1396,134 @@
     async function renderPdfPageToPngDataUrl(file) {
       const pdfjsLib = await import('/vendor/pdf.mjs');
       pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.mjs';
-      const arrBuf = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(arrBuf) }).promise;
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
       const page = await pdf.getPage(1);
       const baseVp = page.getViewport({ scale: 1 });
-      const scale = Math.min(3, Math.max(1.2, 1600 / baseVp.width));
-      const viewport = page.getViewport({ scale });
+      const viewport = page.getViewport({ scale: Math.min(3, Math.max(1.2, 1600 / baseVp.width)) });
       const canvas = document.createElement('canvas');
-      canvas.width = Math.round(viewport.width);
-      canvas.height = Math.round(viewport.height);
+      canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
       await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
       return canvas.toDataURL('image/png');
     }
 
     document.getElementById('fp-upload').onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const lbl = document.getElementById('fp-upload-label');
-      lbl.textContent = 'Loading blueprint...';
+      const file = e.target.files?.[0]; if (!file) return;
+      const lbl = document.getElementById('fp-upload-label'); lbl.textContent = 'Uploading...';
       try {
         const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-        const dataUrl = isPdf
-          ? await renderPdfPageToPngDataUrl(file)
-          : await normalizeImageFileToDataUrl(file);
-        const filename = isPdf ? file.name.replace(/\.pdf$/i, '.png') : file.name;
+        const dataUrl = isPdf ? await renderPdfPageToPngDataUrl(file) : await normalizeImageFileToDataUrl(file);
         const res = await fetch('/api/projects/floorplan', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ imageBase64: dataUrl, filename })
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64: dataUrl, filename: isPdf ? file.name.replace(/\.pdf$/i, '.png') : file.name })
         });
-        if (!res.ok) {
-          const err = await res.json();
-          alert(err.error || 'Floorplan upload failed');
-          return;
-        }
+        if (!res.ok) return alert((await res.json()).error || 'Upload failed');
         await loadProject();
-      } finally {
-        lbl.textContent = 'Upload Floorplan (PDF/PNG)';
-        e.target.value = '';
-      }
+      } finally { lbl.textContent = 'Upload Floorplan'; e.target.value = ''; }
     };
-
     document.getElementById('btn-reset-fp').onclick = async () => {
       await fetch('/api/projects/floorplan', { method: 'DELETE' });
       await loadProject();
     };
 
-    document.getElementById('btn-add-zone').onclick = () => {
-      pendingDrawnRect = null;
-      document.getElementById('nz-rect-info').textContent = '';
-      openModal('modal-zone');
+    document.getElementById('project-select').onchange = async (e) => {
+      await fetch('/api/projects/select', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dir: e.target.value }) });
+      uploadedBase64 = null; uploadedSlipBase64 = null;
+      await loadProject();
     };
+    document.getElementById('btn-new-proj').onclick = () => openModal('modal-project');
+    document.getElementById('np-submit').onclick = async () => {
+      const name = document.getElementById('np-name').value.trim();
+      if (!name) return alert('Enter a site name.');
+      const res = await fetch('/api/projects', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, projectId: document.getElementById('np-id').value.trim() || undefined, location: document.getElementById('np-loc').value.trim() || undefined })
+      });
+      if (!res.ok) return alert((await res.json()).error || 'Could not create site');
+      closeModal('modal-project'); await loadProject();
+    };
+    document.getElementById('btn-add-zone').onclick = () => { pendingDrawnRect = null; document.getElementById('nz-rect-info').textContent = ''; openModal('modal-zone'); };
     document.getElementById('nz-submit').onclick = async () => {
       const zoneId = document.getElementById('nz-id').value.trim();
-      if (!zoneId) return alert('Enter a Zone ID.');
+      if (!zoneId) return alert('Enter a Room Code.');
       const res = await fetch('/api/projects/zones', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          zoneId,
-          roomName: document.getElementById('nz-name').value.trim() || zoneId,
+          zoneId, roomName: document.getElementById('nz-name').value.trim() || zoneId,
           floor: document.getElementById('nz-floor').value.trim() || 'Level 1',
           zoneType: document.getElementById('nz-type').value,
           expectedTags: document.getElementById('nz-tags').value,
           svgRect: pendingDrawnRect || undefined
         })
       });
-      if (!res.ok) {
-        const err = await res.json();
-        return alert(err.error || 'Could not add zone');
-      }
-      pendingDrawnRect = null;
-      closeModal('modal-zone');
-      await loadProject();
+      if (!res.ok) return alert((await res.json()).error || 'Could not save room');
+      pendingDrawnRect = null; closeModal('modal-zone'); await loadProject();
     };
 
     document.getElementById('btn-qr-sheet').onclick = () => {
-      const grid = document.getElementById('qr-grid');
       const cards = [];
       for (const s of projectData.bundle.drawings) {
         for (const z of s.zones) {
-          cards.push(`
-            <div class="qr-card">
-              <img src="/api/qr-sticker?zone=${encodeURIComponent(z.zoneId)}" alt="${z.zoneId} QR" />
-              <div style="font-family:var(--mono);font-weight:700;font-size:12px">${z.zoneId}</div>
-              <div style="font-size:11px;color:var(--ink-2)">${z.roomName}</div>
-            </div>
-          `);
+          cards.push(`<div class="qr-card"><img src="/api/qr-sticker?zone=${encodeURIComponent(z.zoneId)}" alt="${z.zoneId} QR" /><div style="font-weight:700;font-size:13px">${z.roomName}</div><div style="font-size:11px;color:var(--ink-3)">${z.zoneId}</div></div>`);
         }
       }
-      grid.innerHTML = cards.join('');
+      document.getElementById('qr-grid').innerHTML = cards.join('');
       openModal('modal-qr');
     };
 
     document.getElementById('btn-settings').onclick = async () => {
-      const res = await fetch('/api/settings');
-      const st = await res.json();
+      const st = await (await fetch('/api/settings')).json();
       document.getElementById('st-provider').value = st.visionProvider || 'auto';
-      document.getElementById('st-status').textContent =
-        `Gemini Key: ${st.geminiConfigured ? 'Configured' : 'Not set'} · OpenAI Key: ${st.openaiConfigured ? 'Configured' : 'Not set'}`;
+      document.getElementById('st-status').textContent = `Gemini: ${st.geminiConfigured ? 'Connected' : 'Not set'} · OpenAI: ${st.openaiConfigured ? 'Connected' : 'Not set'}`;
       openModal('modal-settings');
     };
-
     document.getElementById('st-save').onclick = async () => {
-      const res = await fetch('/api/settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const out = await (await fetch('/api/settings', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           visionProvider: document.getElementById('st-provider').value,
           geminiApiKey: document.getElementById('st-gemini').value || undefined,
           openaiApiKey: document.getElementById('st-openai').value || undefined
         })
-      });
-      const out = await res.json();
-      document.getElementById('st-status').textContent =
-        `Saved! Mode=${out.visionProvider} · Gemini=${out.geminiConfigured ? 'Ready' : 'Off'} · OpenAI=${out.openaiConfigured ? 'Ready' : 'Off'}`;
+      })).json();
+      document.getElementById('st-status').textContent = `Saved! Mode: ${out.visionProvider}`;
     };
 
     document.getElementById('audio-upload').onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
-        const res = await fetch('/api/transcribe-audio', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ audioBase64: reader.result, mimeType: file.type || 'audio/webm' })
-        });
+        const res = await fetch('/api/transcribe-audio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audioBase64: reader.result, mimeType: file.type || 'audio/webm' }) });
         const out = await res.json();
-        if (!res.ok) return alert(out.error || 'Audio transcription failed');
+        if (!res.ok) return alert(out.error || 'Could not read audio');
         const box = document.getElementById('dc-transcript');
         box.value = (box.value ? box.value + '\n' : '') + out.transcript;
       };
       reader.readAsDataURL(file);
     };
 
+    document.getElementById('rec-search').oninput = (e) => renderRecordsSummary(e.target.value);
+    async function handleCsvUpload(file, kind) {
+      if (!file) return;
+      const res = await fetch('/api/import-csv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, csvText: await file.text() }) });
+      const out = await res.json();
+      const fb = document.getElementById('csv-feedback');
+      if (!res.ok) { fb.style.color = 'var(--hold)'; fb.textContent = out.error || 'Import failed'; return; }
+      fb.style.color = 'var(--go)'; fb.textContent = `Added ${out.imported} item(s) from ${file.name}.`;
+      await loadProject();
+    }
     document.getElementById('csv-po-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'purchase_orders');
     document.getElementById('csv-sub-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'submittals');
     document.getElementById('csv-sched-upload').onchange = (e) => handleCsvUpload(e.target.files?.[0], 'schedule');
     document.getElementById('pdf-sub-upload').onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       const fb = document.getElementById('csv-feedback');
-      fb.style.color = 'var(--cobalt)';
-      fb.textContent = `Parsing vendor datasheet PDF (${file.name})...`;
+      fb.style.color = 'var(--blue)'; fb.textContent = `Reading spec sheet (${file.name})...`;
       const reader = new FileReader();
       reader.onload = async () => {
-        const res = await fetch('/api/import-pdf-submittal', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ filename: file.name, pdfBase64: reader.result })
-        });
+        const res = await fetch('/api/import-pdf-submittal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename: file.name, pdfBase64: reader.result }) });
         const out = await res.json();
-        if (!res.ok) {
-          fb.style.color = 'var(--hold)';
-          fb.textContent = out.error || 'PDF parse failed';
-          return;
-        }
-        fb.style.color = 'var(--go)';
-        fb.textContent = `Extracted ${out.submittal.submittalId} (${out.submittal.manufacturer} ${out.submittal.modelNumber}, Rev ${out.submittal.revision}, p.${out.submittal.page}/${out.extractedPageCount}) via ${out.mode}.`;
+        if (!res.ok) { fb.style.color = 'var(--hold)'; fb.textContent = out.error || 'Could not read PDF'; return; }
+        fb.style.color = 'var(--go)'; fb.textContent = `Added spec ${out.submittal.submittalId} (${out.submittal.modelNumber}, Rev ${out.submittal.revision}).`;
         await loadProject();
       };
       reader.readAsDataURL(file);
